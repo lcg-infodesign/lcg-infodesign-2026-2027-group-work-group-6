@@ -1,16 +1,35 @@
+
 let data;
 
 //pulsanti ordina e disordina
 let ordinaAttivo = false;  //ricorda quale dei due pulsanti è selezionato
 let xBottoni = 30;
-let yBottoni = 239;
+let yBottoni;
 
 //griglia
 let marginePagina = 30;
 let spazioColonne = 15;
 let larghezzaColonna;
 let xSinistra = 30;
-let ySinistra = 79;
+let ySinistra;
+
+//dimensioni e posizioni dei puzzle
+let larghezzaPezzo;
+let altezzaPezzo;
+let xPezzi;
+let yPuzzleDonne;
+let yPuzzleUomini;
+
+//dimensioni e posizioni dei contenitori
+let xContenitore;
+let larghezzaContenitore;
+let altezzaContenitore;
+let yContenitoreDonne;
+let yContenitoreUomini;
+
+//dimensioni dei testi
+let dimensioneTitolo;
+let dimensioneSottotitolo;
 
 //array fasce d'età
 let fasceEtaCSV = [
@@ -43,7 +62,7 @@ let palliniCasualiUomini = [];
 
 async function setup() {
 
-  createCanvas(windowWidth, windowHeight - 55);  //tolgo l'header
+  createCanvas(windowWidth, windowHeight - 75);
   frameRate(30);
 
   //creo griglia
@@ -114,8 +133,13 @@ function draw() {
   background("#F1F1F1");
 
   //mi creo la griglia
+  larghezzaColonna = (
+    width - 2 * marginePagina - 11 * spazioColonne
+  ) / 12;
+
   stroke("#BDBDBD");
   strokeWeight(1);
+
   for (let i = 0; i < 12; i++) {
 
     let xColonna = marginePagina + i * (larghezzaColonna + spazioColonne);
@@ -127,14 +151,66 @@ function draw() {
 
   noStroke();
 
+
+  //calcolo le dimensioni in base allo schermo
+  ySinistra = height * 0.015;
+
+  dimensioneTitolo = min(width * 0.035, height * 0.075, 50);
+  dimensioneSottotitolo = min(width * 0.0195, height * 0.042, 28);
+
+  let altezzaTitolo = dimensioneTitolo * 2;
+
+  let ySottotitolo = ySinistra + altezzaTitolo + 8;
+
+  yBottoni = ySottotitolo + dimensioneSottotitolo + height * 0.035;
+
+
+  //calcolo le dimensioni dei contenitori
+  xContenitore = marginePagina + larghezzaColonna + spazioColonne;
+
+  larghezzaContenitore = width - xContenitore - marginePagina;
+
+  let inizioContenitori = yBottoni + 80;
+  let spazioTraContenitori = height * 0.055;
+  let margineInferiore = height * 0.04;
+
+  altezzaContenitore = (
+    height - inizioContenitori - spazioTraContenitori - margineInferiore
+  ) / 2;
+
+  yContenitoreDonne = inizioContenitori;
+  yContenitoreUomini = yContenitoreDonne + altezzaContenitore + spazioTraContenitori;
+
+
+  //calcolo le dimensioni dei puzzle
+  larghezzaPezzo = min(
+    (larghezzaContenitore - 40) / 7,
+    altezzaContenitore - 45
+  );
+
+  altezzaPezzo = larghezzaPezzo;
+
+  xPezzi = xContenitore + (
+    larghezzaContenitore - 7 * larghezzaPezzo
+  ) / 2;
+
+  yPuzzleDonne = yContenitoreDonne + (
+    altezzaContenitore - altezzaPezzo
+  ) / 2;
+
+  yPuzzleUomini = yContenitoreUomini + (
+    altezzaContenitore - altezzaPezzo
+  ) / 2;
+
+
   textFont("Instrument Sans");
   textAlign(LEFT, TOP);
 
   // titolo
   fill("#1E1E1E");
   textStyle(BOLD);
-  textSize(50);
-  textLeading(49);  //distanza verticale tra le righe
+  textSize(dimensioneTitolo);
+  textLeading(dimensioneTitolo * 0.98);  //distanza verticale tra le righe
   text(
     "Chi si prende cura degli altri\ne per quanto tempo?", xSinistra, ySinistra
   );
@@ -144,8 +220,8 @@ function draw() {
 
   fill("#444444");
   textStyle(ITALIC);
-  textSize(28);
-  let ySottotitolo = ySinistra + 106;
+  textSize(dimensioneSottotitolo);
+
   let testoItalia = "Italia,";  //salvo la parola perchè poi mi serve capire quanto spazio occupa
   text(testoItalia, xSinistra, ySottotitolo);
 
@@ -167,28 +243,42 @@ function draw() {
 
 
   //chiamo funzione contenitore ombra donne
-  disegnaContenitore(30, 350, 1380, 264, 20);
+  disegnaContenitore(
+    xContenitore,
+    yContenitoreDonne,
+    larghezzaContenitore,
+    altezzaContenitore,
+    20
+  );
+
   fill("#444444");
   textStyle(BOLD);
-  textSize(20);
+  textSize(min(20, height * 0.027));
   textAlign(LEFT, TOP);
-  text("DONNE", 30, 312);
+  text("DONNE", marginePagina, yContenitoreDonne - 28);
+
 
   //chiamo funzione contenitore ombra uomini
-  disegnaContenitore(30, 678, 1380, 264, 20);
+  disegnaContenitore(
+    xContenitore,
+    yContenitoreUomini,
+    larghezzaContenitore,
+    altezzaContenitore,
+    20
+  );
+
   fill("#444444");
   textStyle(BOLD);
-  textSize(20);
+  textSize(min(20, height * 0.027));
   textAlign(LEFT, TOP);
-  text("UOMINI", 30, 639);
+  text("UOMINI", marginePagina, yContenitoreUomini - 28);
+
 
   //posizione x e larghezza pezzi puzzle
-  let xPezzi = 49;
-  let larghezzaPezzo = 189.15;
 
   //chiamo funzione disegno i pezzi arrotondati e i cerchi per gli incastri
-  disegnaPuzzle(390);   //y=390 per donne
-  disegnaPuzzle(718);  //y=718 per uomini
+  disegnaPuzzle(yPuzzleDonne);   //y=390 per donne
+  disegnaPuzzle(yPuzzleUomini);  //y=718 per uomini
 
 
   //disegno 100 pallini per ogni pezzo di puzzle
@@ -210,9 +300,9 @@ function draw() {
     }
 
     //chiamo funzione disegna pallini donne
-    disegnaPallini( xPezzo, 390, tipiDonne, coloriEta[i]);
+    disegnaPallini(xPezzo, yPuzzleDonne, tipiDonne, coloriEta[i]);
     //chiamo funzione disegna pallini uomini
-    disegnaPallini( xPezzo, 718, tipiUomini, coloriEta[i]);
+    disegnaPallini(xPezzo, yPuzzleUomini, tipiUomini, coloriEta[i]);
 
   }
 }
@@ -244,7 +334,7 @@ function disegnaContenitore(x, y, larghezza, altezza, raggio) {
 }
 
 
-//creo funzione che disegna i pulsanti
+//creo funzione per disegnare i pulsanti
 function disegnaBottoni() {
 
   push();
@@ -304,12 +394,17 @@ function disegnaBottoni() {
 //creo funzione per disegnare i pezzi di puzzle arrotondati e i cerchietti laterali
 function disegnaPuzzle(yPezzi) {
 
-  let xPezzi = 49;
-  let larghezzaPezzo = 189.15;
-  let altezzaPezzo = 188.01;
-  let diametroCerchio = 34.74;
+  let diametroCerchio = larghezzaPezzo * 0.184;
   //array posizione verticale dei cerchi
-  let posizioneCerchi = [45, 135, 45, 135, 45, 135, 45];
+  let posizioneCerchi = [
+    altezzaPezzo * 0.24,
+    altezzaPezzo * 0.72,
+    altezzaPezzo * 0.24,
+    altezzaPezzo * 0.72,
+    altezzaPezzo * 0.24,
+    altezzaPezzo * 0.72,
+    altezzaPezzo * 0.24
+  ];
 
   noStroke();
 
@@ -319,7 +414,13 @@ function disegnaPuzzle(yPezzi) {
     let xPezzo = xPezzi + i * larghezzaPezzo;
 
     fill(coloriPuzzle[i]);
-    rect( xPezzo, yPezzi, larghezzaPezzo, altezzaPezzo, 20);
+    rect(
+      xPezzo,
+      yPezzi,
+      larghezzaPezzo,
+      altezzaPezzo,
+      larghezzaPezzo * 0.118
+    );
   }
 
   //aggiungo cerchi/incastri
@@ -334,7 +435,7 @@ function disegnaPuzzle(yPezzi) {
       fill(coloriPuzzle[i]);
     }
 
-    circle( xCerchio, yPezzi + posizioneCerchi[i], diametroCerchio);
+    circle(xCerchio, yPezzi + posizioneCerchi[i], diametroCerchio);
   }
 }
 
@@ -368,14 +469,14 @@ function creaPallini(percentuali) {
 function disegnaPallini(xPezzo, yPezzo, pallini, coloreEta) {
 
   //dimensioni griglia
-  let larghezzaGriglia = 143.12;
-  let altezzaGriglia = 142.24;
+  let larghezzaGriglia = larghezzaPezzo * 0.756;
+  let altezzaGriglia = altezzaPezzo * 0.756;
   //diametro pallino
-  let diametroPallino = 11.59;
+  let diametroPallino = larghezzaPezzo * 0.061;
 
   //posiziono la griglia al centro del pezzo di puzzle
-  let xGriglia = xPezzo + (189.15 - larghezzaGriglia) / 2;
-  let yGriglia = yPezzo + (188.01 - altezzaGriglia) / 2;
+  let xGriglia = xPezzo + (larghezzaPezzo - larghezzaGriglia) / 2;
+  let yGriglia = yPezzo + (altezzaPezzo - altezzaGriglia) / 2;
 
   //calcolo la distanza orizzontale e verticale tra i pallini
   let passoX = (larghezzaGriglia - diametroPallino) / 9;
@@ -401,7 +502,7 @@ function disegnaPallini(xPezzo, yPezzo, pallini, coloreEta) {
         fill("#F6F6F6");
       } else if (pallini[indice] === 1) {
         stroke(coloreContorno);
-        strokeWeight(2.7);
+        strokeWeight(larghezzaPezzo * 0.016);
         fill("#F6F6F6");
       } else {
         noStroke();
@@ -430,4 +531,8 @@ function mousePressed() {
   if (mouseX >= xBottoni + 109 && mouseX <= xBottoni + 218) {
     ordinaAttivo = false;
   }
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight - 75);
 }
