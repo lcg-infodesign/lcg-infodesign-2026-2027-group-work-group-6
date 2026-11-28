@@ -207,6 +207,9 @@ function mousePressed(){
   if(mouseSuPulsante(margine, yPulsanti)){
     window.location.href = "overview.html";
   }
+  if(mouseSuPulsante(width - margine - larghezzaPulsante, yPulsanti)){
+    window.location.href = "dettaglioConfronto.html";
+  }
 }
 
 // box rosa
