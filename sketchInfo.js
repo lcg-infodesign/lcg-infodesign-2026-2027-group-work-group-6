@@ -1,530 +1,398 @@
-let coloriCard = [
-  "#C5E3DC", 
-  "#F5E7C0", 
-  "#F2C9B8", 
-  "#F4DEEE", 
-  "#D3D3F6"  
+let marginePagina = 25;
+let spazioPannelli = 16;
+
+let sfondo = "#F1F1F1";
+let testoScuro = "#1E1E1E";
+let testoSecondario = "#444444";
+
+let colori = [
+  "#C4E2EB", // azzurro
+  "#F5E7C0", // giallo
+  "#F2C9B8", // arancio
+  "#F4DEEE", // rosa
+  "#D3D3F6"  // viola
 ];
 
-// contenuti delle cinque card
-let etichette = [
-  "IL PROGETTO",
-  "LA FONTE",
-  "DENTRO IL DATABASE",
-  "IL NOSTRO METODO",
-  "LE FONTI"
+let coloriTitoli = [
+  "#438D7B",
+  "#B68B2F",
+  "#C66D56",
+  "#B77DAA",
+  "#7777C6"
 ];
+
+let coloriEta = [
+  "#52B5D5",
+  "#8383F7",
+  "#EA336C",
+  "#F2A8DF",
+  "#EC612A",
+  "#F6C543",
+  "#54B8A0"
+];
+let scalaPagina = 1;
+let larghezzaLogica;
+let altezzaLogica;
+
+// CONTENUTI
 
 let titoli = [
-  "Prendersi cura è un lavoro, anche quando non viene riconosciuto.",
-  "Da dove partono i nostri dati?",
-  "Tante variabili, un’unica rete di aiuto.",
-  "Dai dati alle visualizzazioni: rendere confrontabili le informazioni.",
-  "Ogni dato ha una provenienza."
+  ["01", "IL TEMA", "Perché il lavoro fantasma?"],
+  ["02", "IL DATASET", "Da dove provengono i dati?"],
+  ["03", "GLI OBIETTIVI DI CONOSCENZA", "Cosa vogliamo raccontare?"],
+  ["04", "L’ELABORAZIONE DEI DATI", "Come abbiamo elaborato i dati?"],
+  ["05", "LE SCELTE PROGETTUALI", "Come abbiamo dato forma ai dati?"]
 ];
 
-let paragrafi = [
-  "Abbiamo scelto di occuparci del caregiving informale in Italia perché è un fenomeno diffuso, ma ancora poco conosciuto e poco valorizzato. A differenza delle professioni di cura, è un lavoro gratuito e spesso svolto all’interno di relazioni familiari o affettive, raramente riconosciuto come tale. Ci interessava capire chi presta questo tipo di aiuto, a chi viene rivolto e quanto tempo richiede, per restituire visibilità a questa dimensione fondamentale della società, ma ancora poco raccontata.",
-
-  "Il progetto nasce dall’analisi dei dati statistici ISTAT relativi all’aiuto informale in Italia. Il nostro punto di partenza è la rilevazione sulle persone che prestano gratuitamente aiuto ad altre persone, dentro o fuori dal proprio nucleo familiare. Abbiamo scelto questa fonte perché offre una base comune e coerente da cui osservare il fenomeno, mettendo in relazione caratteristiche di chi presta aiuto, i destinatari, le attività svolte e il tempo dedicato. Le tavole statistiche sono poi state rielaborate da noi per costruire le visualizzazioni.",
-
-  "Il database raccoglie informazioni che descrivono il caregiving attraverso diverse dimensioni. Tra le variabili principali che abbiamo preso in considerazione troviamo età e genere di chi presta aiuto; a queste si aggiungono le relazioni con i destinatari, le attività, i territori, il tempo e il coinvolgimento di altre forme di supporto. Ogni informazione ci aiuta a leggere il fenomeno da un punto di vista diverso, intrecciando dati e relazioni per osservare come prende forma la rete di cura.",
-
-  "Abbiamo selezionato, ordinato e riorganizzato le tavole per renderle leggibili e confrontabili. Il riferimento principale è la tavola 6, da cui abbiamo ricavato la distribuzione per genere e fasce d'età, mentre dalla tavola 17 abbiamo estratto il dato relativo alle persone che prestano aiuto per meno di 20 ore settimanali e quelle che ne dedicano 20 o più, ricalcolando le percentuali sul totale delle persone che hanno risposto al sondaggio, così da rendere più immediato il confronto tra gruppi. Per il grafico delle bolle abbiamo incrociato la distribuzione delle ore con la quota di caregiver ricavata dalla tavola 12, costruendo un confronto basato sull'intero campione.",
-
-  "Le visualizzazioni si basano sulle tavole ISTAT della rilevazione ISTAT: Tavole 2, 3, 6, 12, 13, 14, 17 e 18. Queste tabelle costituiscono la base di partenza per leggere e interpretare il fenomeno del caregiving. Il nostro lavoro di analisi e riorganizzazione ha permesso di costruire il database di progetto e realizzare le visualizzazioni, facendo emergere le relazioni tra variabili. I valori originali restano la fonte dei dati; le trasformazioni sono parte del nostro processo di lavoro."
+let testi = [
+  [
+    "Abbiamo scelto di indagare l’aiuto informale, che comprende tutte quelle attività svolte gratuitamente a sostegno di familiari, amici, vicini e altre persone, dalla semplice compagnia all’assistenza quotidiana.",
+    "Nonostante il suo valore sociale, l’impegno che comporta rimane spesso invisibile e viene dato per scontato.",
+    "Da qui nasce Il lavoro fantasma: un progetto che, attraverso i dati, vuole dare visibilità e valore al lavoro di cura."
+  ],
+  [
+    "Il progetto si basa sulle tavole statistiche della pubblicazione Istat Aiuti dati, ricevuti e reti di solidarietà – Anno 2024, realizzata a partire dall’indagine Famiglie e soggetti sociali.¹",
+    "La rilevazione ha coinvolto 27.274 persone maggiorenni distribuite sul territorio italiano.²",
+    "Il dataset è organizzato in 27 tavole che riportano informazioni su caratteristiche sociodemografiche, tipologie di aiuto, destinatari, condizioni di coabitazione e tempo dedicato alla cura. I dati sono espressi in valori assoluti (in migliaia) e percentuali."
+  ],
+  [
+    "Il progetto si articola in tre livelli di conoscenza, che accompagnano l’utente in un progressivo approfondimento del fenomeno."
+  ],
+  [
+    "Abbiamo costruito il database di progetto selezionando e riorganizzando le tavole Istat 2, 3, 6, 12, 13, 14, 17 e 18, in funzione degli obiettivi di conoscenza.",
+    "Per l’overview abbiamo messo in relazione la quota di caregiver (tav. 12) con la distribuzione delle ore settimanali dedicate alla cura (tav. 17).",
+    "Nelle tavole originali, la distribuzione delle ore di cura è calcolata considerando esclusivamente i caregiver. Abbiamo rielaborato queste percentuali per includere anche chi non svolge attività di caregiving, ottenendo una rappresentazione su 100 individui per genere e fascia d’età.",
+    "Nel dettaglio, le informazioni relative alla coabitazione, alle tipologie di aiuto e ai destinatari sono organizzate per genere e fascia d’età, mantenendo distinte le rispettive popolazioni di riferimento."
+  ],
+  [
+    "Il sistema visivo si sviluppa a partire da due elementi: il pallino e il puzzle. Il primo rappresenta l’individuo attraverso una forma semplice e neutra; il secondo richiama la collaborazione e l’interdipendenza tra le persone.",
+    "I sette colori scelti identificano le sette fasce d’età, mentre il riempimento dei pallini distingue i livelli di intensità della cura. Le forme essenziali, i colori vivaci e la tipografia definiscono un linguaggio dal carattere educativo, pensato per facilitare la comprensione dei dati.",
+    "L’interazione diventa parte della narrazione: la distribuzione e il raggruppamento dei pallini offrono due prospettive dello stesso fenomeno, mentre la selezione delle tessere e il confronto tra gruppi demografici consentono di approfondirne le diverse dimensioni."
+  ]
 ];
 
-// colori e variabili generali
-let coloreSfondo = "#F1F1F1";
-let coloreTesto = "#1E1E1E";
-let coloreSecondario = "#444444";
-
-let marginePagina = 45;
-let larghezzaCard;
-let altezzaPagina;
-
-let posizioneCard = [];
-let altezzaCard = [];
-
-let dimensioneTitolo;
-let dimensioneSottotitolo;
-let dimensioneEtichetta;
-let dimensioneTitoloCard;
-let dimensioneTesto;
-
-let interlineaTesto = 22;
-let interlineaTitolo = 30;
-
-let margineInterno = 42;
+let obiettivi = [
+  ["01  |  Home – La diffusione", "Comprendere quanto sia diffuso l’aiuto informale a persone non coabitanti."],
+  ["02  |  Overview – L’intensità", "Comprendere quanto tempo viene dedicato alla cura e come varia l’intensità dell’aiuto in relazione al genere e all’età."],
+  ["03  |  Dettaglio – Le relazioni e le attività", "Esplorare le condizioni di coabitazione con le persone assistite e approfondire le tipologie di aiuto e le relazioni con i destinatari non coabitanti."]
+];
 
 
-// creo il canvas e preparo la pagina
+// SETUP
+
 function setup() {
-
-  createCanvas(windowWidth, 1200);
+  let canvas = createCanvas(windowWidth, windowHeight - 45);
+  canvas.position(0, 45);
+  canvas.style("display", "block");
 
   textFont("Instrument Sans");
-
-  calcolaImpaginazione();
-
-  resizeCanvas(windowWidth, altezzaPagina);
-
+  frameRate(30);
 }
 
 
-// funzione per calcolare le dimensioni della pagina
-function calcolaImpaginazione() {
-
-  // controllo se lo schermo è desktop o mobile
-  if (width >= 1100) {
-
-    larghezzaCard = min(620, (width - 180) / 2);
-
-    dimensioneTitolo = 50;
-    dimensioneSottotitolo = 22;
-    dimensioneTitoloCard = 25;
-    dimensioneTesto = 16;
-
-  } else {
-
-    larghezzaCard = width - 90;
-
-    dimensioneTitolo = min(42, width * 0.085);
-    dimensioneSottotitolo = 18;
-    dimensioneTitoloCard = 23;
-    dimensioneTesto = 15;
-
-  }
-
-  dimensioneEtichetta = 12;
-
-  // preparo i font per calcolare le righe
-  textFont("Instrument Sans");
-  textStyle(BOLD);
-  textSize(dimensioneTitolo);
-
-  let righeTitolo = calcolaRighe(
-    "Leggere i dati, riconoscere la cura.",
-    width - 2 * marginePagina
-  );
-
-  // calcolo l'altezza del titolo
-  let altezzaTitolo = righeTitolo.length * (dimensioneTitolo + 2);
-
-  // calcolo le righe del sottotitolo
-  textStyle(ITALIC);
-  textSize(dimensioneSottotitolo);
-
-  let righeSottotitolo = calcolaRighe(
-    "Un percorso tra numeri e visualizzazioni per esplorare le caratteristiche dei caregiver, le persone assistite e le diverse forme di aiuto.",
-    width - 2 * marginePagina
-  );
-
-  let altezzaSottotitolo =
-    righeSottotitolo.length * (dimensioneSottotitolo + 5);
-
-  // posizione iniziale delle card
-  let yIniziale = 80 + altezzaTitolo + altezzaSottotitolo + 65;
-
-  posizioneCard = [];
-  altezzaCard = [];
-
-  // calcolo dimensioni e posizione delle cinque card
-  for (let i = 0; i < 5; i++) {
-
-    // larghezza disponibile per i testi
-    let larghezzaTesto = larghezzaCard - 2 * margineInterno;
-
-    // calcolo le righe del titolo interno
-    textStyle(BOLD);
-    textSize(dimensioneTitoloCard);
-
-    let righeTitoloCard = calcolaRighe(
-      titoli[i],
-      larghezzaTesto
-    );
-
-    // calcolo le righe del paragrafo
-    textStyle(NORMAL);
-    textSize(dimensioneTesto);
-
-    let righeParagrafo = calcolaRighe(
-      paragrafi[i],
-      larghezzaTesto
-    );
-
-    // calcolo altezza necessaria per ogni card
-    let spazioEtichetta = 18;
-    let spazioTitolo = righeTitoloCard.length * interlineaTitolo;
-    let spazioParagrafo = righeParagrafo.length * interlineaTesto;
-
-    let altezza =
-      margineInterno +
-      spazioEtichetta +
-      15 +
-      spazioTitolo +
-      17 +
-      spazioParagrafo +
-      margineInterno;
-
-    // altezza minima delle card
-    altezza = max(altezza, 270);
-
-    altezzaCard[i] = altezza;
-
-    // calcolo posizione orizzontale
-    let x;
-
-    if (width >= 1100) {
-
-      if (i % 2 === 0) {
-        x = marginePagina;
-      } else {
-        x = width - marginePagina - larghezzaCard;
-      }
-
-    } else {
-
-      x = marginePagina;
-
-    }
-
-    // salvo posizione della card
-    posizioneCard[i] = {
-      x: x,
-      y: yIniziale
-    };
-
-    // spazio tra una card e la successiva
-    yIniziale += altezza + 65;
-
-  }
-
-  // calcolo spazio per footer e margine finale
-  altezzaPagina = yIniziale + 100;
-
-}
+// DISEGNO PRINCIPALE
 
 
-// funzione per andare a capo automaticamente
-function calcolaRighe(testo, larghezzaMassima) {
-
-  let parole = testo.split(" ");
-  let righe = [];
-  let riga = "";
-
-  for (let i = 0; i < parole.length; i++) {
-
-    let prova = riga + parole[i] + " ";
-
-    if (textWidth(prova) > larghezzaMassima && riga !== "") {
-
-      righe.push(riga.trim());
-      riga = parole[i] + " ";
-
-    } else {
-
-      riga = prova;
-
-    }
-
-  }
-
-  if (riga !== "") {
-    righe.push(riga.trim());
-  }
-
-  return righe;
-
-}
-
-
-// disegno principale della pagina
 function draw() {
+  background(sfondo);
 
-  background(coloreSfondo);
+  let altezzaBase = 1090;
 
-  textFont("Instrument Sans");
-  textAlign(LEFT, TOP);
-  noStroke();
-
-  // titolo principale
-  fill(coloreTesto);
-  textStyle(BOLD);
-  textSize(dimensioneTitolo);
-
-  let righeTitolo = calcolaRighe(
-    "Leggere i dati, riconoscere la cura.",
-    width - 2 * marginePagina
-  );
-
-  let yTitolo = 80;
-
-  for (let i = 0; i < righeTitolo.length; i++) {
-
-    text(
-      righeTitolo[i],
-      marginePagina,
-      yTitolo + i * (dimensioneTitolo + 2)
-    );
-
-  }
-
-  // sottotitolo
-  fill(coloreSecondario);
-  textStyle(ITALIC);
-  textSize(dimensioneSottotitolo);
-
-  let righeSottotitolo = calcolaRighe(
-    "Un percorso tra numeri e visualizzazioni per esplorare le caratteristiche dei caregiver, le persone assistite e le diverse forme di aiuto.",
-    width - 2 * marginePagina
-  );
-
-  let ySottotitolo =
-    yTitolo + righeTitolo.length * (dimensioneTitolo + 2) + 12;
-
-  for (let i = 0; i < righeSottotitolo.length; i++) {
-
-    text(
-      righeSottotitolo[i],
-      marginePagina,
-      ySottotitolo + i * (dimensioneSottotitolo + 5)
-    );
-
-  }
-
-  // disegno le cinque card
-  for (let i = 0; i < 5; i++) {
-
-    disegnaCard(
-      posizioneCard[i].x,
-      posizioneCard[i].y,
-      larghezzaCard,
-      altezzaCard[i],
-      coloriCard[i],
-      etichette[i],
-      titoli[i],
-      paragrafi[i],
-      i
-    );
-
-  }
-
-  // footer
-  fill(coloreSecondario);
-  textStyle(NORMAL);
-  textSize(11);
-  textAlign(LEFT, TOP);
-
-  text(
-    "Politecnico di Milano | Corso di laurea in Design della comunicazione | Information Design | Anno accademico 26/27",
-    marginePagina,
-    altezzaPagina - 65
-  );
-
-}
-
-
-// funzione per disegnare una card a forma di puzzle
-
-
-function disegnaCard(x, y, larghezza, altezza, coloreCard, etichetta, titolo, paragrafo, indice) {
+  scalaPagina = min(1, height / altezzaBase);
+  larghezzaLogica = width / scalaPagina;
+  altezzaLogica = height / scalaPagina;
 
   push();
+  scale(scalaPagina);
 
-  let ctx = drawingContext;
+  disegnaTitolo();
 
-  let raggioAngoli = 28;
-  let raggioLinguetta = 32.5;
-  let centroLinguettaY = y + altezza / 2;
-  let destra = x + larghezza;
+  let x = marginePagina;
+  let y = 125;
 
-  ctx.save();
+  // Riserviamo uno spazio fisso in fondo per il footer
+  let h = altezzaLogica - y - 50;
+  let w = larghezzaLogica - marginePagina * 2;
 
-  ctx.beginPath();
+  disegnaContenitore(x, y, w, h);
 
-  if (indice % 2 === 0) {
+  let m = 18;
+  let wi = w - m * 2;
+  let col = (wi - spazioPannelli) / 2;
 
-    // Card con linguetta sul lato destro
+  // Spazio realmente disponibile per i tre livelli
+  let spazioInterno = h - m * 2 - spazioPannelli * 2;
 
-    ctx.moveTo(x + raggioAngoli, y);
+  let h1 = 270;
+  let h2 = 330;
+  let h3 = spazioInterno - h1 - h2;
 
-    ctx.lineTo(destra - raggioAngoli, y);
-    ctx.quadraticCurveTo(
-      destra, y,
-      destra, y + raggioAngoli
-    );
+  let x1 = x + m;
+  let x2 = x1 + col + spazioPannelli;
 
-    ctx.lineTo(destra, centroLinguettaY - raggioLinguetta);
+  let y1 = y + m;
+  let y2 = y1 + h1 + spazioPannelli;
+  let y3 = y2 + h2 + spazioPannelli;
 
-    // Semicerchio esterno destro
-    ctx.arc(
-      destra,
-      centroLinguettaY,
-      raggioLinguetta,
-      -Math.PI / 2,
-      Math.PI / 2
-    );
+  disegnaSezione(0, x1, y1, col, h1);
+  disegnaSezione(1, x2, y1, col, h1);
+  disegnaSezione(2, x1, y2, col, h2);
+  disegnaSezione(3, x2, y2, col, h2);
+  disegnaSezione(4, x1, y3, wi, h3);
 
-    ctx.lineTo(destra, y + altezza - raggioAngoli);
+  // Footer disegnato nell'area riservata sotto il contenitore
+  disegnaFooter(larghezzaLogica, altezzaLogica);
 
-    ctx.quadraticCurveTo(
-      destra, y + altezza,
-      destra - raggioAngoli, y + altezza
-    );
+  pop();
+}
 
-    ctx.lineTo(x + raggioAngoli, y + altezza);
 
-    ctx.quadraticCurveTo(
-      x, y + altezza,
-      x, y + altezza - raggioAngoli
-    );
+function altezzaPaginaInfo() {
+  let altezzaContenitore = 948;
+  let fondoContenitore = 145 + altezzaContenitore;
 
-    ctx.lineTo(x, y + raggioAngoli);
+  return max(windowHeight - 45, fondoContenitore + 55);
+}
 
-    ctx.quadraticCurveTo(
-      x, y,
-      x + raggioAngoli, y
-    );
 
-  } else {
+// TITOLO
 
-    // Card con linguetta sul lato sinistro
-
-    ctx.moveTo(x + raggioAngoli, y);
-
-    ctx.lineTo(destra - raggioAngoli, y);
-
-    ctx.quadraticCurveTo(
-      destra, y,
-      destra, y + raggioAngoli
-    );
-
-    ctx.lineTo(destra, y + altezza - raggioAngoli);
-
-    ctx.quadraticCurveTo(
-      destra, y + altezza,
-      destra - raggioAngoli, y + altezza
-    );
-
-    ctx.lineTo(x + raggioAngoli, y + altezza);
-
-    ctx.quadraticCurveTo(
-      x, y + altezza,
-      x, y + altezza - raggioAngoli
-    );
-
-    ctx.lineTo(x, centroLinguettaY + raggioLinguetta);
-
-    // Semicerchio esterno sinistro
-    ctx.arc(
-      x,
-      centroLinguettaY,
-      raggioLinguetta,
-      Math.PI / 2,
-      Math.PI * 3 / 2
-    );
-
-    ctx.lineTo(x, y + raggioAngoli);
-
-    ctx.quadraticCurveTo(
-      x, y,
-      x + raggioAngoli, y
-    );
-
-  }
-
-  ctx.closePath();
-
-  // Un'unica ombra per tutta la sagoma
-  ctx.fillStyle = coloreCard;
-  ctx.shadowColor = "#AEAEC0";
-  ctx.shadowBlur = 18;
-  ctx.shadowOffsetX = 4;
-  ctx.shadowOffsetY = 5;
-
-  ctx.fill();
-
-  ctx.restore();
-
-  // Area interna dei testi
-  let xTesto = x + margineInterno;
-  let yTesto = y + margineInterno;
-
-  let larghezzaTesto = larghezza - 2 * margineInterno;
-
-  // Etichetta della card
-  fill(coloreTesto);
-  textStyle(BOLD);
-  textSize(dimensioneEtichetta);
+function disegnaTitolo() {
+  noStroke();
   textAlign(LEFT, TOP);
 
-  text(
-    etichetta,
-    xTesto,
-    yTesto
-  );
-
-  // Titolo della card
+  fill(testoScuro);
   textStyle(BOLD);
-  textSize(dimensioneTitoloCard);
+  textSize(42);
+  text("Il progetto, pezzo per pezzo", 30, 30);
 
-  let righeTitolo = calcolaRighe(
-    titolo,
-    larghezzaTesto
-  );
+  fill(testoSecondario);
+  textStyle(ITALIC);
+  textSize(18);
+  text("Illustriamo le scelte metodologiche e progettuali alla base del sito.", 31, 82);
+}
 
-  let yTitolo = yTesto + 33;
 
-  for (let i = 0; i < righeTitolo.length; i++) {
+// CONTENITORE
 
-    text(
-      righeTitolo[i],
-      xTesto,
-      yTitolo + i * interlineaTitolo
-    );
+function disegnaContenitore(x, y, w, h) {
+  push();
+  noStroke();
+  fill("#F6F6F6");
 
+  drawingContext.shadowColor = "#FFFFFF";
+  drawingContext.shadowBlur = 29;
+  drawingContext.shadowOffsetX = -9;
+  drawingContext.shadowOffsetY = -9;
+  rect(x, y, w, h, 28);
+
+  drawingContext.shadowColor = "#AEAEC0";
+  drawingContext.shadowBlur = 16;
+  drawingContext.shadowOffsetX = 4;
+  drawingContext.shadowOffsetY = 4;
+  rect(x, y, w, h, 28);
+
+  drawingContext.shadowBlur = 0;
+  drawingContext.shadowOffsetX = 0;
+  drawingContext.shadowOffsetY = 0;
+  pop();
+}
+
+
+// PANNELLI
+
+function disegnaSezione(n, x, y, w, h) {
+  push();
+
+  noStroke();
+  fill(colori[n]);
+  rect(x, y, w, h, 19);
+
+  let m = 28;
+  let tx = x + m;
+  let tw = w - m * 2;
+
+  fill(coloriTitoli[n]);
+  textAlign(LEFT, TOP);
+  textStyle(BOLD);
+  textSize(24);
+  text(titoli[n][0] + "  " + titoli[n][1], tx, y + 17);
+
+  fill(testoSecondario);
+  textStyle(ITALIC);
+  textSize(16);
+  text(titoli[n][2], tx, y + 50);
+
+  let ty = y + 72;
+
+  if (n === 4) {
+    tw = w * 0.54;
   }
 
-  // Paragrafo descrittivo
-  textStyle(NORMAL);
-  textSize(dimensioneTesto);
-  fill(coloreSecondario);
+  ty = disegnaParagrafi(testi[n], tx, ty, tw);
 
-  let righeParagrafo = calcolaRighe(
-    paragrafo,
-    larghezzaTesto
-  );
+  if (n === 1) {
+    textStyle(ITALIC);
+    textSize(11);
+    text("¹ Pubblicazione Istat.  ² Fonte: Istat, nota metodologica, p. 13.", tx, y + h - 22);
+  }
 
-  let yParagrafo =
-    yTitolo + righeTitolo.length * interlineaTitolo + 17;
+  if (n === 2) {
+    ty += 12;
+    for (let ob of obiettivi) {
+      fill(testoScuro);
+      textStyle(BOLD);
+      textSize(14);
+      text(ob[0], tx, ty);
+      ty = disegnaParagrafo(ob[1], tx, ty + 19, tw) + 8;
+    }
+  }
 
-  for (let i = 0; i < righeParagrafo.length; i++) {
-
-    text(
-      righeParagrafo[i],
-      xTesto,
-      yParagrafo + i * interlineaTesto
-    );
-
+  if (n === 4) {
+    disegnaLegenda(x + w * 0.62, y + 43, w * 0.34);
   }
 
   pop();
-
 }
 
 
+// TESTI E ANDATA A CAPO
+
+function disegnaParagrafi(paragrafi, x, y, w) {
+  let ty = y;
+
+  for (let p of paragrafi) {
+    ty = disegnaParagrafo(p, x, ty, w) + 10;
+  }
+
+  return ty;
+}
+
+function disegnaParagrafo(testo, x, y, w) {
+  textFont("Instrument Sans");
+  textSize(16);
+  textStyle(NORMAL);
+  textAlign(LEFT, TOP);
+  fill(testoSecondario);
+  noStroke();
+
+  let parole = testo.split(" ");
+  let riga = "";
+  let ty = y;
+
+  for (let parola of parole) {
+    let prova = riga === "" ? parola : riga + " " + parola;
+
+    if (textWidth(prova) > w && riga !== "") {
+      text(riga, x, ty);
+      ty += 20;
+      riga = parola;
+    } else {
+      riga = prova;
+    }
+  }
+
+  if (riga !== "") {
+    text(riga, x, ty);
+    ty += 20;
+  }
+
+  return ty;
+}
+
+// LEGENDA
+
+function disegnaLegenda(x, y, w) {
+  let viola = "#8383F7";
+
+  noStroke();
+  fill(viola);
+  circle(x + 13, y + 14, 22);
+
+  disegnaPuzzle(x + w * 0.48, y - 5, 48);
+
+  fill(testoSecondario);
+  textAlign(LEFT, TOP);
+  textSize(13);
+  textStyle(ITALIC);
+  text("Il pallino", x + 65, y + 1);
+  text("Il puzzle", x + w * 0.48 + 65, y + 1);
+
+  textStyle(BOLD);
+  text("l’individuo", x + 65, y + 16);
+  text("la collaborazione", x + w * 0.48 + 65, y + 16);
+
+  let yc = y + 100;
+
+  for (let i = 0; i < coloriEta.length; i++) {
+    fill(coloriEta[i]);
+    circle(x + i * (w * 0.11), yc, 40);
+  }
+
+  fill(testoSecondario);
+  textStyle(ITALIC);
+  text("I colori", x + w * 0.72, yc - 10);
+  textStyle(BOLD);
+  text("le fasce d’età", x + w * 0.72, yc + 5);
+
+  let yi = y + 170;
+
+  noStroke();
+  fill(viola);
+  circle(x + 13, yi, 40);
+
+  fill("#FFFFFF");
+  stroke(viola);
+  strokeWeight(6);
+  circle(x + 67, yi, 40);
+
+  noStroke();
+  fill("#FFFFFF");
+  circle(x + 121, yi, 40);
+
+  fill(testoSecondario);
+  textStyle(ITALIC);
+  text("Il riempimento", x + 155, yi - 10);
+  textStyle(BOLD);
+  text("l’intensità della cura", x + 155, yi + 5);
+
+  textStyle(NORMAL);
+}
 
 
-// funzione per adattare la pagina quando cambia la finestra
+// PUZZLE
+
+function disegnaPuzzle(x, y, d) {
+  noStroke();
+  fill("#8383F7");
+  rect(x, y + d * 0.2, d, d * 0.8, 7);
+  circle(x + d / 2, y + d * 0.2, d * 0.48);
+
+  fill("#D3D3F3");
+  circle(x + d / 2, y + d, d * 0.42);
+}
+
+
+// FOOTER
+
+function disegnaFooter(w, h) {
+  fill(testoSecondario);
+  noStroke();
+  textAlign(CENTER, CENTER);
+  textStyle(NORMAL);
+  textSize(11);
+
+  text(
+  "Politecnico di Milano  |  Corso di laurea in Design della comunicazione  |  Laboratorio di Computer Grafica per l'Information Design  |  Anno accademico 26/27",
+  w / 2,
+  h - 25
+);
+}
+
+
+// RIDIMENSIONAMENTO
+
 function windowResized() {
-
-  calcolaImpaginazione();
-
-  resizeCanvas(
-    windowWidth,
-    altezzaPagina
-  );
-
+  resizeCanvas(windowWidth, windowHeight - 45);
+  redraw();
 }
