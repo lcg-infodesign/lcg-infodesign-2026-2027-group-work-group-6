@@ -1,332 +1,325 @@
-let puzzle1;
-let puzzle2;
-let puzzle3;
-let puzzle4;
-let puzzle5;
-let puzzle6;
+let puzzle1, puzzle2, puzzle3, puzzle4, puzzle5, puzzle6;
+let pezzi = [];  //array per applicare azioni a ciascun pezzo
+let pezzoHover = null;  //servirà per ricordare su quale tessera sta il mouse
 
 async function setup(){
-    createCanvas(windowWidth, windowHeight);
-    
-    //associo a ogni puzzle la sua immagine fronte e retro
+    let canvas = createCanvas(windowWidth, windowHeight);
+    canvas.position(0, 45);
+    canvas.style("display", "block");
+    frameRate(30);
+
+    //fronte e retro delle sei tessere. creo un oggetto per ciascun pezzo di puzzle
     puzzle1 = {
-    fronte : await loadImage("assets/facce-01.svg"),
-    retro : await loadImage("assets/facce-01Retro.svg"),
-    posX : -95,
-    posY : -240,
-    
+        fronte: await loadImage("assets/facce-01.svg"),
+        retro: await loadImage("assets/facce-01Retro.svg"),
+        nome: "SOFIA\nD'AURIA", colore: "#54B8A0",
+        area: [438, 469, 775, 801],  //servirà per capire le dimensioni entro cui il mouse sta sulla tessera 
+        ruoloX: 465, ruoloY: 555,  //posizione della scritta ruolo
+        nomeX: 532, nomeY: 618,  //posizione scritta nome e cognome
+        angolo: -8, ingrandimento: 1  //inclinazione delle scritte e all'inizio ha una dimnsione normale 
+    };
 
-    girato : false
-     }
-
-      puzzle2 = {
-    fronte : await loadImage("assets/facce-02.svg"),
-    retro : await loadImage("assets/facce-02Retro.svg"),
-    posX : -110,
-    posY : -245,
-    
-    
-    girato : false
-     }
+    puzzle2 = {
+        fronte: await loadImage("assets/facce-02.svg"),
+        retro: await loadImage("assets/facce-02Retro.svg"),
+        nome: "BEATRICE\nZUILA\nMURATORI", colore: "#F6C543",
+        area: [609, 451, 1019, 814],
+        ruoloX: 760, ruoloY: 520,
+        nomeX: 795, nomeY: 591,
+        angolo: 0, ingrandimento: 1
+    };
 
     puzzle3 = {
-    fronte : await loadImage("assets/facce-03.svg"),
-    retro : await loadImage("assets/facce-03Retro.svg"),
-    posX : -125,
-    posY : -245,
-    
-
-    girato : false
-     }
+        fronte: await loadImage("assets/facce-03.svg"),
+        retro: await loadImage("assets/facce-03Retro.svg"),
+        nome: "STELLA\nLUCREZIA\nNGOLONG", colore: "#EC612A",
+        area: [968, 481, 1277, 805],
+        ruoloX: 1020, ruoloY: 514,
+        nomeX: 1040, nomeY: 588,
+        angolo: 8, ingrandimento: 1
+    };
 
     puzzle4 = {
-    fronte : await loadImage("assets/facce-04.svg"),
-    retro : await loadImage("assets/facce-04Retro.svg"),
-    posX : -100,
-    posY : -260,
-    
-    
-    girato : false
-     }
+        fronte: await loadImage("assets/facce-04.svg"),
+        retro: await loadImage("assets/facce-04Retro.svg"),
+        nome: "LAURA\nPETRALIA", colore: "#F2A8DF",
+        area: [425, 722, 735, 1064],
+        ruoloX: 495, ruoloY: 776,
+        nomeX: 509, nomeY: 859,
+        angolo: 6, ingrandimento: 1
+    };
 
     puzzle5 = {
-    fronte : await loadImage("assets/facce-05.svg"),
-    retro : await loadImage("assets/facce-05Retro.svg"),
-    posX : -110,
-    posY : -255,
-    
-    
-    girato : false
-     }
+        fronte: await loadImage("assets/facce-05.svg"),
+        retro: await loadImage("assets/facce-05Retro.svg"),
+        nome: "GAIA\nRESTELLI", colore: "#EA336C",
+        area: [689, 723, 1022, 1057],
+        ruoloX: 750, ruoloY: 782,
+        nomeX: 772, nomeY: 857,
+        angolo: 0, ingrandimento: 1
+    };
 
     puzzle6 = {
-    fronte : await loadImage("assets/facce-06.svg"),
-    retro : await loadImage("assets/facce-06Retro.svg"),
-    posX : -120,
-    posY : -265,
-   
-    
-    girato : false
-     }
+        fronte: await loadImage("assets/facce-06.svg"),
+        retro: await loadImage("assets/facce-06Retro.svg"),
+        nome: "ELVIRA\nSANNINO", colore: "#8383F7",
+        area: [965, 736, 1278, 1031],
+        ruoloX: 989, ruoloY: 806,
+        nomeX: 1058, nomeY: 858,
+        angolo: -7, ingrandimento: 1
+    };
 
+    //salvo nell'array l'ordine in cui i pezzi verranno disegnati
+    pezzi = [puzzle3, puzzle2, puzzle1, puzzle6, puzzle4, puzzle5];
 }
+
 
 function draw(){
     background('#F1F1F1');
-    
-//titolo
-fill('#1E1E1E');
-noStroke();
 
-textFont("Instrument Sans");
-textAlign(LEFT);
-textFont("Instrument Sans");
-textStyle(BOLD);
-textSize(50);
-textLeading(49);
-text("Sei persone,\nun unico progetto", 40, 60);
-
-//sottotitolo
-fill('#444444');
-
-textStyle(BOLDITALIC);
-textSize(28);
-text("Ogni pezzo di puzzle contribuisce all’insieme.", 40, 140);
-
-
-textStyle(ITALIC);
-textSize(28);
-text("Come nelle reti di aiuto che abbiamo indagato, anche questo progetto nasce dalla collaborazione.", 40, 165);
-textStyle(NORMAL);
-
-text("Passa il mouse sulle tessere per conoscere il team!", 40, 195);
-
-//scritta sotto
-fill('#1E1E1E');
-textSize(9);
-textAlign(LEFT);
-text("Politecnico di Milano | Corso di laurea in Design della comunicazione | Information Design | Anno accademico 26/27", 40, height -20);
-
-//disegno puzzle: puzzle non girato = fronte, puzzle girato = retro
-    if(puzzle1.girato == false){
-        image(puzzle1.fronte, puzzle1.posX, puzzle1.posY);
-    } else {
-        image(puzzle1.retro, puzzle1.posX, puzzle1.posY);
-
-    fill("#52B5D5");
+    textFont("Instrument Sans");
+    textAlign(LEFT, TOP);
     noStroke();
 
-    
-    textAlign(LEFT, TOP);
+    //titolo
+    fill('#1E1E1E');
     textStyle(BOLD);
-    textSize(16);
-    text("Ruolo", 420, 310);
+    textSize(40);
+    textLeading(46);
+    text("Sei persone, un unico progetto", 32, 40);
+    //sottotitolo
+    fill('#444444');
+    textStyle(BOLDITALIC);
+    textSize(28);
+    text("Ogni pezzo di puzzle contribuisce all’insieme.", 32, 90);
+    //testo
+    textStyle(ITALIC);
+    text("Come nelle reti di aiuto che abbiamo indagato, anche questo progetto nasce dalla collaborazione.", 32, 123);
 
 
-    textAlign(CENTER, CENTER);
-    textStyle(BOLD);
-    textSize(16);
-    textLeading(20);
-    text("SOFIA\nD'AURIA", 500, 380);
-       
+    //posizioni e dimensioni dei puzzle
+    let spostamentoX = width / 2 - 756;
+    let spostamentoY = height / 2 - 430;
+    //grandezza rispetto alle immagini svg importate
+    let scalaPuzzle = 0.92;
+    //dimensioni definitive per disegnare i pezzi 
+    let larghezzaPuzzle = 1696 * scalaPuzzle;
+    let altezzaPuzzle = 1280 * scalaPuzzle;
+
+    let xPuzzle = spostamentoX;
+    //abbasso tutti i pezzi di 20 pixel
+    let yPuzzle = -240 + spostamentoY;
+
+    for(let i = 0; i < pezzi.length; i++){  //assegno a ogni pezzo: coordinata x e y, larghezza e altezza
+        pezzi[i].x = xPuzzle;
+        pezzi[i].y = yPuzzle;
+        pezzi[i].larghezza = larghezzaPuzzle;
+        pezzi[i].altezza = altezzaPuzzle;
     }
 
-    if(puzzle2.girato == false){
-        image(puzzle2.fronte, puzzle2.posX, puzzle2.posY);
-    } else {
-        image(puzzle2.retro, puzzle2.posX, puzzle2.posY);
+    //il pezzo verde lo faccio un po' più largo e lo sposto più a sinistra
+    puzzle1.x = xPuzzle - 115;
+    puzzle1.y = yPuzzle - 18;
+    puzzle1.larghezza = larghezzaPuzzle * 1.15;
+    puzzle1.altezza = altezzaPuzzle * 1.03;
 
 
-    fill("#F6C543");
-    noStroke();
+    //inizialmente nessun puzzle è selezionato 
+    pezzoHover = null;
+    //controllo su quale pezzo si trova il mouse. imposto un ciclo però andando al contrario, ovvero decremento i, perchè se vado su un pezzo io voglio premere il pezzo che sta sopra e che quidi viene disegnato dopo
+    for(let i = pezzi.length - 1; i >= 0; i--){
+        let pezzo = pezzi[i];  //pezzo contiene uno dei sei pezzi
 
-    
-    textAlign(LEFT, TOP);
-    textStyle(BOLD);
-    textSize(16);
-    text("Ruolo", 660, 290);
+        let scalaX = pezzo.larghezza / 1696;  //servono per calcolare di quanto l'svg è stato ridimensionato
+        let scalaY = pezzo.altezza / 1280;
 
-  
-    textAlign(CENTER, CENTER);
-    textStyle(BOLD);
-    textSize(16);
-    textLeading(20);
-    text("BEATRICE\nZUILA\nMURATAORI", 750, 380);
-       
+        let a = pezzo.area;  //variabile che si salva l'area del puzzle 
+
+        if(mouseX >= pezzo.x + a[0] * scalaX &&  //controllo che il mouse si trovi a destra del bordo sinistro
+           mouseX <= pezzo.x + a[2] * scalaX &&  //controllo che il mouse si trovi a sinistra del bordo destro
+           mouseY >= pezzo.y + a[1] * scalaY &&  //controllo che il mouse si trovi sotto il bordo superiore
+           mouseY <= pezzo.y + a[3] * scalaY){  //controllo che il mouse si trovi sopra il bordo inferiore
+
+            pezzoHover = pezzo;  //memorizzo il pezzo che si trova sotto il cursore
+            break;
+        }
     }
 
-    if(puzzle3.girato == false){
-        image(puzzle3.fronte, puzzle3.posX, puzzle3.posY);
-    } else {
-        image(puzzle3.retro, puzzle3.posX, puzzle3.posY);
+    //prima il pezzo si ingrandisce, poi mostra il retro
+    for(let i = 0; i < pezzi.length; i++){
 
+        let pezzo = pezzi[i];  //pezzo contiene uno dei sei pezzi
+        let obiettivo = 1;  //dimensione base del pezzo
 
-    fill("#EC612A");
-    noStroke();
-
-    
-    textAlign(LEFT, TOP);
-    textStyle(BOLD);
-    textSize(16);
-    text("Ruolo", 920, 290);
-
-  
-    textAlign(CENTER, CENTER);
-    textStyle(BOLD);
-    textSize(16);
-    textLeading(20);
-    text("STELLA\nLUCREZIA\nNGOLONG", 1000, 380);
-       
-    }
-
-    if(puzzle4.girato == false){
-        image(puzzle4.fronte, puzzle4.posX, puzzle4.posY);
-    } else {
-        image(puzzle4.retro, puzzle4.posX, puzzle4.posY);
-
-
-    fill("#F2A8DF");
-    noStroke();
-
-    
-    textAlign(LEFT, TOP);
-    textStyle(BOLD);
-    textSize(16);
-    text("Ruolo", 420, 540);
-
-   
-    textAlign(CENTER, CENTER);
-    textStyle(BOLD);
-    textSize(16);
-    textLeading(20);
-    text("LAURA\nPETRALIA", 500, 620);
-       
-    }
-
-    if(puzzle5.girato == false){
-        image(puzzle5.fronte, puzzle5.posX, puzzle5.posY);
-    } else {
-        image(puzzle5.retro, puzzle5.posX, puzzle5.posY);
-
-
-    fill("#EA336C");
-    noStroke();
-
-
-    textAlign(LEFT, TOP);
-    textStyle(BOLD);
-    textSize(16);
-    text("Ruolo", 660, 540);
-
-    
-    textAlign(CENTER, CENTER);
-    textStyle(BOLD);
-    textSize(16);
-    textLeading(20);
-    text("GAIA\nRESTELLI", 750, 620);
-       
-    }
-
-    if(puzzle6.girato == false){
-        image(puzzle6.fronte, puzzle6.posX, puzzle6.posY);
-    } else {
-        image(puzzle6.retro, puzzle6.posX, puzzle6.posY);
-
-
-    fill("#8383F7");
-    noStroke();
-
-    // RUOLO: in alto a sinistra
-    textAlign(LEFT, TOP);
-    textStyle(BOLD);
-    textSize(16);
-    text("Ruolo", 900, 540);
-
-    // NOME: sotto e centrato
-    textAlign(CENTER, CENTER);
-    textStyle(BOLD);
-    textSize(16);
-    textLeading(20);
-    text("ELVIRA\nSANNINO", 1000, 620);
-       
+        //controllo se il mouse è sopra il pezzo, se sì si ingrandisce un po' il pezzo 
+        if(pezzo == pezzoHover){
+            //il verde si ingrandisce un po' meno
+            if(pezzo == puzzle1){
+                obiettivo = 1.05;
+            } else {
+                obiettivo = 1.08;
+            }
+        }
+        //calcolo la differenza tra l'ingrandimento che desidero e quello attuale del pezzo, moltiplico per 0.16, aggiungo all'ingrandimento attuale 
+        pezzo.ingrandimento = pezzo.ingrandimento + (obiettivo - pezzo.ingrandimento) * 0.16;
     }
 
 
+    //disegno tutti i pezzi non selezionati
+    for(let i = 0; i < pezzi.length; i++){
+
+        if(pezzi[i] != pezzoHover){
+            disegnaPezzo(pezzi[i]);
+        }
+    }
+
+    //il pezzo selezionato lo disegno sopra agli altri
+    if(pezzoHover !== null){
+        disegnaPezzo(pezzoHover);
+        cursor('pointer');  //modifico l'aspetto del cursore del mouse 
+    } else {
+        cursor('default');
+    }
+
+    //scritta in basso a sinistra
+    fill('#393838');
+    textAlign(LEFT, TOP);
+    textStyle(NORMAL);
+    textSize(18);
+
+    let yTestiBasso = height - 100;
+    text("Laboratorio di Computer Grafica per l’Information Design | Anno accademico 26/27", 29, yTestiBasso);
+
+    //scritta in basso a destra
+    fill('#444444');
+
+    let testoDestra = " sulle tessere per conoscere il team!";
+    let xTestoDestra = width - 30 - textWidth(testoDestra);  //posiziono la scritta a 30px dal margine destro
+    text(testoDestra, xTestoDestra, yTestiBasso);
+
+    textStyle(BOLD);
+    text("Passa il mouse", xTestoDestra - textWidth("Passa il mouse"), yTestiBasso);
 }
 
-//quando clicco la carta si gira
-function mousePressed(){
+//funzione per disegnare ogni singolo puzzle
+function disegnaPezzo(pezzo){
+    //mi servono per calcolare di quanto è stato ingrandito/rimpicciolito il pezzo rispetto all'svg
+    let scalaX = pezzo.larghezza / 1696;
+    let scalaY = pezzo.altezza / 1280;
+    //salvo in una variabile l'array che contiene le coordinate dell'area del pezzo
+    let a = pezzo.area;
+    //trovo il centro di ogni pezzo
+    //(a[0] + a[2]) / 2 calcolo il punto medio tra il bordo sinistro e quello destro
+    //* scalaX adatto il la coordinata alle dimensioni del pezzo
+    //infine pezzo.x +  aggiungo la posizione orizzontale dell'immagine
+    let centroX = pezzo.x + (a[0] + a[2]) / 2 * scalaX;
+    let centroY = pezzo.y + (a[1] + a[3]) / 2 * scalaY;
 
-    if(mouseX > puzzle1.posX &&
-       mouseX < puzzle1.posX + puzzle1.fronte.width &&
-       mouseY > puzzle1.posY &&
-       mouseY < puzzle1.posY + puzzle1.fronte.height){
+    push();
 
-        if(puzzle1.girato == false){
-            puzzle1.girato = true;
-        } else {
-            puzzle1.girato = false;
-        }
+    //sposto l'origine nel centro appena trovato
+    translate(centroX, centroY);
+
+    //ingrandisco il pezzo
+    scale(pezzo.ingrandimento);
+
+    //aggiungo l'ombra al pezzo quando il mouse si trova su di esso 
+    if(pezzo === pezzoHover){
+        drawingContext.shadowColor = 'rgba(0, 0, 0, 0.18)';
+        drawingContext.shadowBlur = 18;
+        drawingContext.shadowOffsetY = 8;
     }
 
-    if(mouseX > puzzle2.posX &&
-       mouseX < puzzle2.posX + puzzle2.fronte.width &&
-       mouseY > puzzle2.posY &&
-       mouseY < puzzle2.posY + puzzle2.fronte.height){
+    //decido di mostrare il retro quando il loro ingrandimento supera 1.065
+    let sogliaRetro = 1.065;
+    //tranne il pezzo verde che lo mostra quando supera 1.04
+    if(pezzo === puzzle1){
+        sogliaRetro = 1.04;
+    }
+    //controllo se devo mostrare il retro
+    let mostraRetro = false;
 
-        if(puzzle2.girato == false){
-            puzzle2.girato = true;
-        } else {
-            puzzle2.girato = false;
-        }
+    if(pezzo === pezzoHover && pezzo.ingrandimento > sogliaRetro){
+        mostraRetro = true;
     }
 
-    if(mouseX > puzzle3.posX &&
-       mouseX < puzzle3.posX + puzzle3.fronte.width &&
-       mouseY > puzzle3.posY &&
-       mouseY < puzzle3.posY + puzzle3.fronte.height){
+    //scelgo quale immagine disegnare se il fronte o il retro
+    let immagine;
 
-        if(puzzle3.girato == false){
-            puzzle3.girato = true;
-        } else {
-            puzzle3.girato = false;
-        }
+    if(mostraRetro == true){
+        immagine = pezzo.retro;
+    } else {
+        immagine = pezzo.fronte;
     }
 
-    if(mouseX > puzzle4.posX &&
-       mouseX < puzzle4.posX + puzzle4.fronte.width &&
-       mouseY > puzzle4.posY &&
-       mouseY < puzzle4.posY + puzzle4.fronte.height){
+    //variabili che salvano dove disegnare l'immagine e quali dimensioni usare 
+    let xImmagine = pezzo.x;
+    let yImmagine = pezzo.y;
+    let larghezzaImmagine = pezzo.larghezza;
+    let altezzaImmagine = pezzo.altezza;
 
-        if(puzzle4.girato == false){
-            puzzle4.girato = true;
-        } else {
-            puzzle4.girato = false;
-        }
+    //il retro del pezzo verde lo devo rappresentare più compatto
+    if(pezzo === puzzle1 && mostraRetro){
+
+        larghezzaImmagine = pezzo.larghezza * 0.82;  //larghezza diventa 82% di quella iniziale
+        altezzaImmagine = pezzo.altezza * 0.93;  //altezza 93%
+        //dopo averlo ristretto lo sposto per mantenerlo allineato con gli altri pezzi
+        xImmagine = pezzo.x + (pezzo.larghezza - larghezzaImmagine) * 748 / 1696;
+        yImmagine = pezzo.y + (pezzo.altezza - altezzaImmagine) * 469 / 1280 + 8;
     }
 
-    if(mouseX > puzzle5.posX &&
-       mouseX < puzzle5.posX + puzzle5.fronte.width &&
-       mouseY > puzzle5.posY &&
-       mouseY < puzzle5.posY + puzzle5.fronte.height){
+    //disegno il fronte o il retro
+    image(
+        immagine,  //contiene pezzo.fronte o pezzo.retro
+        xImmagine - centroX,  //Sottraggo centroX perché prima ho usato translate()
+        yImmagine - centroY,
+        larghezzaImmagine,
+        altezzaImmagine
+    );
 
-        if(puzzle5.girato == false){
-            puzzle5.girato = true;
-        } else {
-            puzzle5.girato = false;
-        }
+    //tolgo l'ombra
+    drawingContext.shadowBlur = 0;
+    drawingContext.shadowOffsetY = 0;
+
+    //scrivo ruolo, nome e cognome sul retro del pezzo
+    if(mostraRetro){
+
+        let scalaTestoX = larghezzaImmagine / 1696;
+        let scalaTestoY = altezzaImmagine / 1280;
+
+        fill(pezzo.colore);
+        noStroke();
+
+        textStyle(BOLD);
+        textSize(27);
+        textAlign(LEFT, TOP);
+
+        push();
+        //sposto l'origine delle coordinate nel punto in cui voglio scrivere
+        translate(
+            xImmagine - centroX + pezzo.ruoloX * scalaTestoX,
+            yImmagine - centroY + pezzo.ruoloY * scalaTestoY
+        );
+        //ruoto la scritta
+        rotate(radians(pezzo.angolo));
+        //scritta RUOLO
+        text("Ruolo", 0, 0);
+
+        pop();
+
+        push();
+
+        translate(
+            xImmagine - centroX + pezzo.nomeX * scalaTestoX,
+            yImmagine - centroY + pezzo.nomeY * scalaTestoY
+        );
+
+        rotate(radians(pezzo.angolo));
+        //nome e cognome
+        textLeading(30);
+        text(pezzo.nome, 0, 0);
+
+        pop();
     }
-
-    if(mouseX > puzzle6.posX &&
-       mouseX < puzzle6.posX + puzzle6.fronte.width &&
-       mouseY > puzzle6.posY &&
-       mouseY < puzzle6.posY + puzzle6.fronte.height){
-
-        if(puzzle6.girato == false){
-            puzzle6.girato = true;
-        } else {
-            puzzle6.girato = false;
-        }
-    }
-
+    pop();
 }
