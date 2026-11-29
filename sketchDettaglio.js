@@ -60,6 +60,33 @@ let tipologieAiuto = [
 // valori delle percentuali
 let valoriAiuto = [];
 
+// destinatari dell'aiuto e colonne del CSV
+let destinatari = [
+  ["Padre", "tavola_6_padre"],
+  ["Madre", "tavola_6_madre"],
+  ["Suocero", "tavola_6_suocero"],
+  ["Suocera", "tavola_6_suocera"],
+  ["Fratello/sorella", "tavola_6_fratello_sorella_cognato_cognata_nipoti"],
+  ["Figlio/a", "tavola_6_figlio_figlia_genero_nuora_nipoti"],
+  ["Nonno/a", "tavola_6_nonno_a"],
+  ["Altro parente", "tavola_6_altro_parente"],
+  ["Amici", "tavola_6_amici"],
+  ["Vicini", "tavola_6_vicini"],
+  ["Altra persona", "tavola_6_altra_persona"]
+];
+
+// un oggetto per ogni cerchio (posizione e raggio)
+let cerchi = [];
+
+// variabili per forze del grafico a cerchi
+let forzaCentroX = 0.004;
+let forzaCentroY = 0.012;
+let spazioTitolo = 60;
+let spazioCerchi = 6;
+let tempoInizioMovimento = 0;
+let durataMovimento = 1000;
+let raggioMinimoTesto = 36;
+
 async function setup(){
   let canvas = createCanvas(windowWidth, windowHeight - altezzaHeader);
   canvas.style('display', 'block');
@@ -67,8 +94,8 @@ async function setup(){
   database = await loadTable("assets/DatabaseEtaGenere (1).csv", ",", "header");
 
   calcolaMisure();
-
-
+  creaCerchi();
+  tempoInizioMovimento = millis();
 }
 
 function draw(){
@@ -180,11 +207,13 @@ function mousePressed(){
     if(mouseX >= margine && mouseX <= margine + larghezzaGenere){
       let indice = floor((mouseX - margine) / (larghezzaGenere / generi.length));
       genereSelezionato = generi[indice];
+      tempoInizioMovimento = millis();
     }
 
     // click sul selettore dell'età
     if(mouseX >= xSecondaSezione && mouseX <= xSecondaSezione + larghezzaEta){
       etaSelezionata = floor((mouseX - xSecondaSezione) / (larghezzaEta / fasceEta.length));
+      tempoInizioMovimento = millis();
     }
   }
 
@@ -239,8 +268,9 @@ function disegnaContenitoreGrafici(){
 
   drawingContext.restore();
 
-// disegno il grafico della tipologia di aiuto
+// disegno i grafici dentro i box
   disegnaGraficoTipologiaAiuto();
+    disegnaGraficoRelazione();
 
   disegnaFrecce();
 }
@@ -500,5 +530,204 @@ function leggiDatiAiuto(){
 
       return;
     }
+  }
+}
+
+function creaCerchi(){
+  cerchi = [];
+
+  for(let i = 0; i < destinatari.length; i++){
+    cerchi.push({
+      x: random(0.3, 0.7) * larghezzaBox[2],
+      y: random(0.3, 0.7) * altezzaBox,
+      raggio: 0,
+      raggioObiettivo: 0,
+      valore: 0
+    });
+  }
+}
+
+function trovaRigaDatabase(){
+  let genereCSV;
+
+  if(genereSelezionato == "DONNA"){
+    genereCSV = "femmine";
+  }else if(genereSelezionato == "UOMO"){
+    genereCSV = "maschi";
+  }else{
+    genereCSV = "entrambi";
+  }
+
+  let fasciaCSV = fasceEta[etaSelezionata];
+
+  if(fasciaCSV == "75+"){
+    fasciaCSV = "75 e più";
+  }
+
+  for(let i = 0; i < database.getRowCount(); i++){
+    if(database.get(i, "genere") == genereCSV &&
+       database.get(i, "fascia_eta") == fasciaCSV){
+      return i;
+    }
+  }
+
+  return -1;
+}
+
+function disegnaGraficoRelazione(){
+  let riga = trovaRigaDatabase();
+
+  if(riga == -1){
+    return;
+  }
+
+  // posizione del terzo box rosa
+  let xBox = margine + paddingContenitore + larghezzaBox[0] + gapBox + larghezzaBox[1] + gapBox - scorrimento;
+  let yBox = yContenitore + paddingContenitore;
+  let larghezza = larghezzaBox[2];
+
+  // scala dei raggi: dipende dalle dimensioni del box
+  let fattoreRaggio = min(larghezza, altezzaBox) * 0.038;
+
+  // aggiorno i raggi in base ai dati
+  for(let i = 0; i < destinatari.length; i++){
+    let valore = database.getNum(riga, destinatari[i][1]);
+    cerchi[i].valore = valore;
+
+    cerchi[i].raggioObiettivo = sqrt(valore) * fattoreRaggio;
+    cerchi[i].raggio = lerp(cerchi[i].raggio, cerchi[i].raggioObiettivo, 0.1);
+  }
+
+    if(millis() - tempoInizioMovimento < durataMovimento){
+    aggiornaForze(larghezza);
+  }
+
+  // taglio il disegno all'interno del terzo box
+  drawingContext.save();
+  drawingContext.beginPath();
+  drawingContext.roundRect(xBox, yBox, larghezza, altezzaBox, 20);
+  drawingContext.clip();
+
+  noStroke();
+  fill(coloriEta[etaSelezionata]);
+
+  for(let i = 0; i < cerchi.length; i++){
+    ellipse(xBox + cerchi[i].x, yBox + cerchi[i].y, cerchi[i].raggio * 2);
+  }
+
+  disegnaEtichetteCerchi(xBox, yBox, larghezza);
+
+  // titolo del grafico
+  fill("#1E1E1E");
+  textFont("Instrument Sans");
+  textStyle(BOLD);
+  textSize(16);
+  textAlign(LEFT, TOP);
+  text("Relazione con i destinatari", xBox + 16, yBox + 18);
+
+  drawingContext.restore();
+}
+
+function aggiornaForze(larghezza){
+  let centroX = larghezza / 2;
+  let centroY = spazioTitolo + (altezzaBox - spazioTitolo) / 2;
+
+  // 1. attrazione verso il centro del box
+  for(let i = 0; i < cerchi.length; i++){
+    cerchi[i].x += (centroX - cerchi[i].x) * forzaCentroX;
+    cerchi[i].y += (centroY - cerchi[i].y) * forzaCentroY;
+  }
+
+  // 2. bordi e collisioni, ripetuti più volte
+  for(let ripetizione = 0; ripetizione < 10; ripetizione++){
+
+    // bordi del box
+    for(let i = 0; i < cerchi.length; i++){
+      cerchi[i].x = constrain(cerchi[i].x, cerchi[i].raggio + 10, larghezza - cerchi[i].raggio - 10);
+      cerchi[i].y = constrain(cerchi[i].y, spazioTitolo + cerchi[i].raggio, altezzaBox - cerchi[i].raggio - 10);
+    }
+
+    // collisioni tra i cerchi
+    for(let i = 0; i < cerchi.length; i++){
+      for(let j = i + 1; j < cerchi.length; j++){
+
+        let dx = cerchi[j].x - cerchi[i].x;
+        let dy = cerchi[j].y - cerchi[i].y;
+        let distanza = dist(cerchi[i].x, cerchi[i].y, cerchi[j].x, cerchi[j].y);
+        distanza = max(distanza, 0.01);
+
+        let distanzaMinima = cerchi[i].raggio + cerchi[j].raggio + spazioCerchi;
+
+        if(distanza < distanzaMinima){
+          let spinta = (distanzaMinima - distanza) / 2;
+          let nx = dx / distanza;
+          let ny = dy / distanza;
+
+          cerchi[i].x -= nx * spinta;
+          cerchi[i].y -= ny * spinta;
+          cerchi[j].x += nx * spinta;
+          cerchi[j].y += ny * spinta;
+        }
+      }
+    }
+  }
+}
+
+function formattaPercentuale(valore){
+  return String(valore).replace(".", ",") + "%";
+}
+
+function disegnaEtichetteCerchi(xBox, yBox, larghezza){
+  let cerchioSotto = -1;
+
+  for(let i = 0; i < cerchi.length; i++){
+    let cx = xBox + cerchi[i].x;
+    let cy = yBox + cerchi[i].y;
+
+    if(cerchi[i].raggio >= raggioMinimoTesto){
+      // cerchio grande: scrivo nome e percentuale dentro
+      textFont("Instrument Sans");
+      textAlign(CENTER, CENTER);
+
+      fill("#FFFFFF");
+      textStyle(NORMAL);
+      textSize(11);
+      text(destinatari[i][0], cx, cy - 8);
+
+      fill("#1E1E1E");
+      textStyle(BOLD);
+      textSize(13);
+      text(formattaPercentuale(cerchi[i].valore), cx, cy + 8);
+
+    }else if(dist(mouseX, mouseY, cx, cy) < cerchi[i].raggio + 4){
+      // cerchio piccolo con il mouse sopra
+      cerchioSotto = i;
+    }
+  }
+
+  // etichetta al passaggio del mouse
+  if(cerchioSotto != -1){
+    let c = cerchi[cerchioSotto];
+    let etichetta = destinatari[cerchioSotto][0] + "  " + formattaPercentuale(c.valore);
+
+    textFont("Instrument Sans");
+    textStyle(BOLD);
+    textSize(11);
+
+    let larghezzaEtichetta = textWidth(etichetta) + 20;
+    let altezzaEtichetta = 24;
+
+    let x = xBox + c.x - larghezzaEtichetta / 2;
+    x = constrain(x, xBox + 8, xBox + larghezza - larghezzaEtichetta - 8);
+
+    let y = yBox + c.y - c.raggio - altezzaEtichetta - 6;
+    y = max(y, yBox + 8);
+
+    fill("#1E1E1E");
+    rect(x, y, larghezzaEtichetta, altezzaEtichetta, 12);
+
+    fill("#FFFFFF");
+    textAlign(LEFT, CENTER);
+    text(etichetta, x + 10, y + altezzaEtichetta / 2);
   }
 }
