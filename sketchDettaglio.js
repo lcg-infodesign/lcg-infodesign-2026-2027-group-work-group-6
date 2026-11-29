@@ -41,6 +41,17 @@ let raggioFreccia = 20;
 let larghezzaPulsante = 120;
 let distanzaPulsanti = 30;
 
+let database;
+
+//nomi dei destinatari dell'aiuto
+let panoramicaCoabitazione = [
+  ["Non coabitanti", "tavola_13_solo_non_coabitanti"],
+  ["Coabitanti", "tavola_13_solo_coabitanti"],
+  ["Entrambi", "tavola_13_entrambi"]
+];
+
+let valoriPanoramica = [];
+
 // nomi delle tipologie di aiuto e colonne del CSV
 let tipologieAiuto = [
   ["Economico", "tavola_2_aiuto_economico"],
@@ -269,8 +280,9 @@ function disegnaContenitoreGrafici(){
   drawingContext.restore();
 
 // disegno i grafici dentro i box
+  disegnaGraficoPanoramica();
   disegnaGraficoTipologiaAiuto();
-    disegnaGraficoRelazione();
+  disegnaGraficoRelazione();
 
   disegnaFrecce();
 }
@@ -395,6 +407,95 @@ function mouseSuPulsante(x, y){
   return mouseX >= x && mouseX <= x + larghezzaPulsante &&
          mouseY >= y && mouseY <= y + altezzaSelettore;
 }
+
+function disegnaGraficoPanoramica(){
+  leggiDatiPanoramica();
+
+  if(valoriPanoramica.length < 3){
+    return;
+  }
+
+  let xBox = margine + paddingContenitore - scorrimento;
+  let yBox = yContenitore + paddingContenitore;
+  let larghezza = larghezzaBox[0];
+
+  drawingContext.save();
+  drawingContext.beginPath();
+  drawingContext.roundRect(xBox, yBox, larghezza, altezzaBox, 20);
+  drawingContext.clip();
+
+  noStroke();
+  textFont("Instrument Sans");
+
+  //titotlo del primo box
+  fill("#1E1E1E");
+  textStyle(BOLD);
+  textSize(16);
+  textAlign(LEFT, TOP);
+  text("Destinatari dell'aiuto", xBox + 16, yBox +18);
+
+  //colori spicchi
+  let coloreNonCoabitanti = coloriEta[etaSelezionata];
+  let coloreCoabitanti = schiarisciColore(coloreNonCoabitanti, 0.3);
+  let coloreEntrambi = schiarisciColore(coloreNonCoabitanti, 0.5);
+  let coloriSpicchi = [coloreNonCoabitanti, coloreCoabitanti, coloreEntrambi];
+
+
+  //scritte e percentuali
+  let yInizioTesti = yBox + 55;
+  let spazioRiga = 28;
+
+  for(let i = 0; i < panoramicaCoabitazione.length; i++){
+    let yRiga = yInizioTesti + i * spazioRiga;
+
+    fill(coloriSpicchi[i]);
+    ellipse(xBox + 22, yRiga + 6, 10, 10);
+
+    fill("#303030");
+    textStyle(NORMAL);
+    textSize(12);
+    textAlign(LEFT, TOP);
+    text(panoramicaCoabitazione[i][0], xBox + 34, yRiga);
+
+    fill("#1E1E1E");
+    textStyle(BOLD);
+    textSize(14);
+    textAlign(RIGHT, TOP);
+    text(round(valoriPanoramica[i]) + "%", xBox + larghezza -16, yRiga);
+  }
+
+  //calcolo del totale per gli angoli della ciambella
+  let totale = 0;
+  for(let i = 0; i < valoriPanoramica.length; i++){
+    totale = totale + valoriPanoramica[i];
+  }
+  if(totale == 0){
+    totale = 100;
+  }
+
+  //posizione e dimensione della ciambella
+  let ySottoTesti = yInizioTesti + panoramicaCoabitazione.length * spazioRiga + 12;
+  let spazioDisponibile = (yBox + altezzaBox -16) - ySottoTesti;
+  let diametro = min(larghezza - 48, spazioDisponibile, 150);
+
+  let centroX = xBox + larghezza / 2;
+  let centroY = ySottoTesti + spazioDisponibile / 2;
+
+  let angoloInizio = -HALF_PI;
+
+  for(let i = 0; i < valoriPanoramica.length; i++){
+    let ampiezza = (valoriPanoramica[i] / totale) * TWO_PI;
+    fill(coloriSpicchi[i]);
+    arc(centroX, centroY, diametro, diametro, angoloInizio, angoloInizio + ampiezza, PIE);
+    angoloInizio = angoloInizio + ampiezza;
+  }
+
+  //cerchio centrale per creare il buco della ciambella
+  fill(coloriEtaChiari[etaSelezionata]);
+  ellipse(centroX, centroY, diametro * 0.55);
+  drawingContext.restore();
+}
+
 function disegnaGraficoTipologiaAiuto(){
 
   // leggo i dati del genere e dell'età selezionati
@@ -490,6 +591,39 @@ function disegnaGraficoTipologiaAiuto(){
   }
 
   drawingContext.restore();
+}
+
+function leggiDatiPanoramica(){
+  let genereCSV;
+
+  if(genereSelezionato == "DONNA"){
+   genereCSV = "femmine";
+  } else if(genereSelezionato == "UOMO"){
+    genereCSV = "maschi";
+  }else{
+    genereCSV = "entrambi";
+  }
+
+  let fasciaCSV = fasceEta[etaSelezionata];
+
+  if(fasciaCSV == "75+"){
+    fasciaCSV = "75 e più";
+  }
+  for(let i = 0; i < database.getRowCount(); i++){
+    if(database.get(i, "genere") == genereCSV &&
+       database.get(i, "fascia_eta") == fasciaCSV){
+    
+    valoriPanoramica = [];
+
+    //dopo aver trovato la riga giusta, legge tre valori che corrispondono alle tre righe
+    for(let j = 0; j < panoramicaCoabitazione.length; j++){
+      let valore = database.getNum(i, panoramicaCoabitazione[j][1]);
+      valoriPanoramica.push(valore);
+    }
+    return;
+
+  }
+  }
 }
 
 function leggiDatiAiuto(){
@@ -730,4 +864,11 @@ function disegnaEtichetteCerchi(xBox, yBox, larghezza){
     textAlign(LEFT, CENTER);
     text(etichetta, x + 10, y + altezzaEtichetta / 2);
   }
+}
+
+function schiarisciColore(colore, percentuale){
+ 
+  let coloreOriginale = color(colore);
+
+  return lerpColor(coloreOriginale, color("#FFFFFF"), percentuale);
 }
