@@ -7,8 +7,8 @@
 
   <title>Home - Il lavoro fantasma</title>
 
-  <link rel="stylesheet" href="styleIndex.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="styleIndex.css">
 
   <script src="libraries/p5.min.js"></script>
   <script src="libraries/p5.sound.min.js"></script>
@@ -31,38 +31,42 @@
 
   </header>
 
-  <main class="home-contenuto">
+    <main class="home-contenuto">
 
-    <div class="intestazione"> <!-- nuovo blocco a tutta larghezza: titolo + sottotitolo -->
-      <h1>Prendersi cura<br>degli altri è un lavoro.</h1>
-     <p class="sottotitolo">Anche quando non viene riconosciuto.</p>
+    <div class="intestazione">
+      <h1>Prendersi cura degli altri è un lavoro.</h1> <!-- ora su una sola riga: tolto il <br> -->
+      <p class="sottotitolo">Anche quando non viene riconosciuto.</p>
     </div>
 
-    <div class="colonna-testi"> <!-- qui restano numero, descrizione, fonte e bottone -->
+    <div class="colonna-testi">
       <div class="numero">
-        <span class="numero-grande">36</span> <!-- il 36 enorme -->
-        <span class="numero-su">su</span> <!-- la parola "su", più piccola -->
-        <span class="numero-grande">100</span> <!-- il 100 enorme -->
+        <span class="numero-grande">36</span>
+        <span class="numero-su">su</span>
+        <span class="numero-grande">100</span>
       </div>
 
-      <p class="descrizione">persone prestano aiuto gratuito a qualcuno con cui non convivono.</p> <!-- testo sotto il numero -->
-      <p class="fonte">Italia, 2024 | Popolazione di 18 anni e più | Fonte: ISTAT</p> <!-- testo piccolo -->
+      <p class="descrizione">persone prestano aiuto gratuito<br>a qualcuno con cui non convivono.</p> <!-- <br> per andare a capo dove lo fa il wireframe -->
+      <p class="impegno">L’impegno che dedicano agli altri passa spesso<br>inosservato, nonostante il loro contributo sia parte<br>integrante della vita collettiva.</p> <!-- paragrafo nuovo, su tre righe -->
 
-      <a href="overview.html" class="pulsante-esplora">ESPLORA I DATI</a> <!-- il bottone: riutilizza la class che già avevi -->
-
-    </div>
-
-    <div class="piastrella"> <!-- colonna di destra: la mattonella del puzzle -->
-
-      <div class="puzzle" id="contenitore-puzzle"></div> <!-- qui dentro metteremo i 100 pallini con p5 -->
-
-      <p class="legenda-titolo">1 pallino = 1 persona su 100</p> <!-- spiegazione sotto il puzzle -->
-      <div class="legenda"> <!-- le due voci della legenda -->
-        <span class="voce-scura">Presta aiuto</span> <!-- pallino scuro -->
-        <span class="voce-chiara">Non presta aiuto</span> <!-- pallino chiaro -->
+      <div class="interruttore"> <!-- i due bottoni RAGGRUPPA e DISTRIBUISCI -->
+        <button class="opzione" id="bottone-raggruppa">RAGGRUPPA</button>
+        <button class="opzione attiva" id="bottone-distribuisci">DISTRIBUISCI</button> <!-- "attiva" = quello scuro -->
       </div>
+      <p class="spiegazione">Raggruppa i pallini per scoprire quanto è diffuso l’aiuto informale.</p>
 
+      <p class="fonte">Italia, 2024 | Popolazione di 18 anni e più | Fonte: ISTAT</p>
     </div>
+
+    <div class="piastrella">
+      <div class="puzzle" id="contenitore-puzzle"></div>
+      <p class="legenda-titolo">1 pallino = 1 persona su 100</p>
+      <div class="legenda">
+        <span class="voce-scura">Presta aiuto</span>
+        <span class="voce-chiara">Non presta aiuto</span>
+      </div>
+    </div>
+
+    <a href="overview.html" class="pulsante-esplora">ESPLORA I DATI</a> <!-- ora è un figlio diretto del main: sta in basso a destra -->
 
   </main>
 

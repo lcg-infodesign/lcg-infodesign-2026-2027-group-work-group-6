@@ -1,12 +1,13 @@
 let margine = 24;
-let altezzaHeader = 55;
+let altezzaHeader = 0;
+let scostamentoVerticale = 70;
 
 let xSecondaSezione = margine + 280;
-let ySezioni = 145;
-let ySelettori = 199;
-let yContenitore = 255;
-let altezzaSelettore = 38;
+let ySezioni = 145 + scostamentoVerticale;
+let ySelettori = 199 + scostamentoVerticale;
+let yContenitore = 255 + scostamentoVerticale;
 
+let altezzaSelettore = 38;
 let generi = ["DONNA", "UOMO", "TOTALE"];
 let genereSelezionato = "UOMO";
 
@@ -81,13 +82,12 @@ function draw(){
   textSize(38);
   textLeading(40);
   textAlign(LEFT, TOP);
-  text("A chi viene prestato aiuto, attraverso quali\nattività e a quali persone?", margine, 18);
-
+  text("A chi viene prestato aiuto, attraverso quali\nattività e a quali persone?", margine, 18 + scostamentoVerticale);
   // sottotitolo
   fill('#3A3A3A');
   textStyle(ITALIC);
   textSize(22);
-  text("Esplora la fascia d'età e il genere selezionato.", margine, 103);
+  text("Esplora la fascia d'età e il genere selezionato.", margine, 103 + scostamentoVerticale);
 
   // etichette delle sezioni
   fill('#404040');
