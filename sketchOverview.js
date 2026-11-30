@@ -703,14 +703,14 @@ function mousePressed() {
       //puzzle delle donne
       if (mouseY >= yPuzzleDonne && mouseY <= yPuzzleDonne + altezzaPezzo
       ) {
-        window.location.href = "dettaglio.html";  //mi serve per aprire la pagina di dettaglio
-        return;  //poi termina l'esecuzione di questa funzione
+        window.location.href = "dettaglio.html?genere=DONNA&eta=" + i;
+        return;
       }
 
       //puzzle degli uomini
       if (mouseY >= yPuzzleUomini && mouseY <= yPuzzleUomini + altezzaPezzo
       ) {
-        window.location.href = "dettaglio.html";
+        window.location.href = "dettaglio.html?genere=UOMO&eta=" + i;
         return;
       }
     }

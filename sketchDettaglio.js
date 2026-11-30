@@ -102,6 +102,19 @@ async function setup(){
   let canvas = createCanvas(windowWidth, windowHeight - altezzaHeader);
   canvas.style('display', 'block');
 
+  // leggo genere ed età scelti nell'overview (se ci sono)
+  let parametri = new URLSearchParams(window.location.search);
+
+  let genereUrl = parametri.get("genere");
+  if(generi.includes(genereUrl)){
+    genereSelezionato = genereUrl;
+  }
+
+  let etaUrl = parseInt(parametri.get("eta"));
+  if(etaUrl >= 0 && etaUrl < fasceEta.length){
+    etaSelezionata = etaUrl;
+  }
+
   database = await loadTable("assets/DatabaseEtaGenere (1).csv", ",", "header");
 
   calcolaMisure();
@@ -509,6 +522,7 @@ function disegnaGraficoTipologiaAiuto(){
 
   // taglio il disegno all'interno del secondo box
   drawingContext.save();
+  tagliaAlContenitore();
   drawingContext.beginPath();
   drawingContext.roundRect(xBox, yBox, larghezza, altezzaBox, 20);
   drawingContext.clip();
@@ -738,6 +752,7 @@ function disegnaGraficoRelazione(){
 
   // taglio il disegno all'interno del terzo box
   drawingContext.save();
+  tagliaAlContenitore();
   drawingContext.beginPath();
   drawingContext.roundRect(xBox, yBox, larghezza, altezzaBox, 20);
   drawingContext.clip();
@@ -871,4 +886,14 @@ function schiarisciColore(colore, percentuale){
   let coloreOriginale = color(colore);
 
   return lerpColor(coloreOriginale, color("#FFFFFF"), percentuale);
+}
+
+// taglia tutto ciò che viene disegnato fuori dal contenitore grande
+function tagliaAlContenitore(){
+  let larghezzaContenitore = width - margine * 2;
+  let altezzaContenitore = altezzaBox + paddingContenitore * 2;
+
+  drawingContext.beginPath();
+  drawingContext.roundRect(margine, yContenitore, larghezzaContenitore, altezzaContenitore, 24);
+  drawingContext.clip();
 }
