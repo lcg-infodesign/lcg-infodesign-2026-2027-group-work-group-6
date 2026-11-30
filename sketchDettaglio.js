@@ -261,7 +261,7 @@ function mousePressed(){
     window.location.href = "overview.html";
   }
   if(mouseSuPulsante(width - margine - larghezzaPulsante, yPulsanti)){
-    window.location.href = "dettaglioConfronto.html";
+    window.location.href = "dettaglioConfronto.html?genere=" + genereSelezionato + "&eta=" + etaSelezionata;
   }
 }
 
