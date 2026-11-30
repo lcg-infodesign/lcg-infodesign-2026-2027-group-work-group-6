@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Home - Il lavoro fantasma</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="styleIndex.css">
+
+  <script src="libraries/p5.min.js"></script>
+  <script src="libraries/p5.sound.min.js"></script>
+</head>
+
+<body class="home">
+
+  <header>
+
+    <a href="index.html" class="nome-progetto">
+      IL LAVORO FANTASMA
+    </a>
+
+    <nav>
+      <a href="overview.html">OVERVIEW</a>
+      <a href="dettaglio.html">DETTAGLIO</a>
+      <a href="info.html">PROGETTO</a>
+      <a href="team.html">TEAM</a>
+    </nav>
+
+  </header>
+
+    <main class="home-contenuto">
+
+    <div class="intestazione">
+      <h1>Prendersi cura degli altri è un lavoro.</h1> <!-- ora su una sola riga: tolto il <br> -->
+      <p class="sottotitolo">Anche quando non viene riconosciuto.</p>
+    </div>
+
+    <div class="colonna-testi">
+      <div class="numero">
+        <span class="numero-grande">36</span>
+        <span class="numero-su">su</span>
+        <span class="numero-grande">100</span>
+      </div>
+
+      <p class="descrizione">persone prestano aiuto gratuito<br>a qualcuno con cui non convivono.</p> <!-- <br> per andare a capo dove lo fa il wireframe -->
+      <p class="impegno">L’impegno che dedicano agli altri passa spesso<br>inosservato, nonostante il loro contributo sia parte<br>integrante della vita collettiva.</p> <!-- paragrafo nuovo, su tre righe -->
+
+      <div class="interruttore"> <!-- i due bottoni RAGGRUPPA e DISTRIBUISCI -->
+        <button class="opzione" id="bottone-raggruppa">RAGGRUPPA</button>
+        <button class="opzione attiva" id="bottone-distribuisci">DISTRIBUISCI</button> <!-- "attiva" = quello scuro -->
+      </div>
+      <p class="spiegazione">Raggruppa i pallini per scoprire quanto è diffuso l’aiuto informale.</p>
+
+      <p class="fonte">Italia, 2024 | Popolazione di 18 anni e più | Fonte: ISTAT</p>
+    </div>
+
+    <div class="piastrella">
+      <div class="puzzle" id="contenitore-puzzle"></div>
+      <p class="legenda-titolo">1 pallino = 1 persona su 100</p>
+      <div class="legenda">
+        <span class="voce-scura">Presta aiuto</span>
+        <span class="voce-chiara">Non presta aiuto</span>
+      </div>
+    </div>
+
+    <a href="overview.html" class="pulsante-esplora">ESPLORA I DATI</a> <!-- ora è un figlio diretto del main: sta in basso a destra -->
+
+  </main>
+
+  <script src="sketchIndex.js"></script>
+
+</body>
+</html>

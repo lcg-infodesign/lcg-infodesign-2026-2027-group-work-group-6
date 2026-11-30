@@ -1,0 +1,246 @@
+/* HOME: misura base */
+:root {
+  --u: min(1vw, 1.73vh); /* valore di riserva: lo sketch lo sostituisce subito con windowWidth e windowHeight */
+}
+
+/* HOME: contenitore del frame (100 x 57,8 unità), centrato nella finestra */
+.home-contenuto {
+  position: absolute; /* fuori dal flusso: tutto dentro è posizionato in unità dal suo angolo in alto a sinistra */
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto; /* con left e right a 0 e larghezza fissa, auto centra il frame */
+  width: calc(100 * var(--u));
+  height: calc(57.8 * var(--u));
+}
+
+/* HOME: TITOLO E SOTTOTITOLO */
+.intestazione {
+  position: absolute;
+  left: calc(5.3 * var(--u)); /* 61 px su 1156 */
+  top: calc(7.3 * var(--u)); /* bordo alto delle maiuscole del titolo: 84 px */
+}
+
+.intestazione h1 {
+  margin: 0;
+  font-size: calc(3.9 * var(--u));
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap; /* il titolo resta su una riga */
+  text-box: trim-both cap alphabetic; /* taglia lo spazio sopra le maiuscole e sotto la linea di base */
+}
+
+.sottotitolo {
+  margin: calc(1.4 * var(--u)) 0 0 0; /* distanza titolo-sottotitolo, misurata sul wireframe */
+  font-size: calc(2.65 * var(--u));
+  line-height: 1;
+  font-style: italic;
+  font-weight: 400;
+  text-box: trim-both cap alphabetic;
+}
+
+/* HOME: COLONNA DI SINISTRA */
+.colonna-testi {
+  position: absolute;
+  left: calc(5.3 * var(--u));
+  top: calc(18.6 * var(--u)); /* bordo alto del 36 */
+  bottom: calc(3.3 * var(--u)); /* la riga della fonte arriva qui, alla stessa altezza del pulsante */
+  width: calc(44 * var(--u));
+  display: flex;
+  flex-direction: column; /* gli elementi uno sotto l'altro */
+}
+
+.numero {
+  display: flex;
+  align-items: flex-end; /* 36, su e 100 poggiano sulla stessa linea */
+  gap: calc(0.5 * var(--u));
+}
+
+.numero-grande {
+  font-size: calc(11.3 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-box: trim-both cap alphabetic;
+}
+
+.numero-su {
+  font-size: calc(3.2 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+.descrizione {
+  margin: calc(1.5 * var(--u)) 0 0 0; /* distanza dal numero */
+  font-size: calc(2.6 * var(--u));
+  font-weight: 700;
+  line-height: 0.92; /* righe molto vicine, come nel wireframe */
+  color: #1E1E1E; /* nel wireframe è più scuro di prima */
+  text-box: trim-both cap alphabetic;
+}
+
+.impegno {
+  margin: calc(2 * var(--u)) 0 0 0;
+  font-size: calc(1.62 * var(--u));
+  font-weight: 500;
+  line-height: 1.3;
+  color: #1E1E1E;
+  text-box: trim-both cap alphabetic;
+}
+
+.interruttore { /* la pillola con i due bottoni */
+  display: flex;
+  align-items: center;
+  align-self: flex-start; /* larga quanto il contenuto, non tutta la colonna */
+  box-sizing: border-box;
+  height: calc(3.9 * var(--u));
+  margin-top: calc(2.1 * var(--u));
+  padding: 0 calc(0.3 * var(--u)); /* piccolo spazio ai lati del bottone scuro */
+  border-radius: 999px;
+  background-color: #F1F1F1;
+  box-shadow:
+    -4px -4px 10px 0px #FFFFFF,
+    4px 4px 12px 0px #AEAEC0;
+}
+
+.opzione { /* ogni bottone */
+  height: calc(3.3 * var(--u));
+  padding: 0 calc(1.5 * var(--u));
+  border: none; /* toglie il bordo predefinito dei bottoni */
+  border-radius: 999px;
+  background-color: transparent;
+  color: #1E1E1E;
+  font-family: inherit; /* i bottoni non ereditano il font da soli */
+  font-size: calc(0.9 * var(--u));
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.opzione.attiva { /* il bottone selezionato */
+  background-color: #1E1E1E;
+  color: #FFFFFF;
+}
+
+.spiegazione {
+  margin: calc(1.55 * var(--u)) 0 0 0;
+  font-size: calc(1.12 * var(--u));
+  line-height: 1.2;
+  text-box: trim-both cap alphabetic;
+}
+
+.fonte {
+  margin: auto 0 0 0; /* auto sopra: spinge la fonte in fondo alla colonna */
+  font-size: calc(1.1 * var(--u));
+  line-height: 1.2;
+  text-box: trim-both cap alphabetic;
+}
+
+/* HOME: PIASTRELLA, PUZZLE E LEGENDA */
+.piastrella {
+  position: absolute;
+  left: calc(53.1 * var(--u)); /* 614 px su 1156 */
+  top: calc(17.6 * var(--u));
+  width: calc(30.1 * var(--u));
+  box-sizing: border-box;
+  padding: calc(2.6 * var(--u)) calc(2.9 * var(--u)) calc(1.2 * var(--u)) calc(2.4 * var(--u)); /* sopra, destra, sotto, sinistra */
+  background-color: #F1F1F1;
+  border-radius: calc(2.4 * var(--u));
+  box-shadow:
+    -10px -10px 30px 0px #FFFFFF,
+    8px 8px 24px 0px #AEAEC0;
+}
+
+.puzzle {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background-color: #C6C6C8;
+  border-radius: calc(2.3 * var(--u));
+}
+
+.puzzle::after { /* la linguetta tonda */
+  content: "";
+  position: absolute;
+  top: 18.1%;
+  right: calc(-2.25 * var(--u)); /* metà del cerchio esce dal quadrato */
+  width: calc(4.5 * var(--u));
+  height: calc(4.5 * var(--u));
+  background-color: #C6C6C8;
+  border-radius: 50%;
+}
+
+.puzzle canvas { /* annulla la regola "canvas" globale di style.css: position fixed, top e left */
+  display: block;
+  position: static;
+  z-index: auto;
+}
+
+.legenda-titolo {
+  margin: calc(1 * var(--u)) 0 0 0;
+  font-size: calc(1.12 * var(--u));
+  line-height: 1.2;
+}
+
+.legenda {
+  display: flex;
+  gap: calc(1.4 * var(--u));
+  margin-top: calc(0.2 * var(--u));
+  font-size: calc(1.1 * var(--u));
+  line-height: 1.2;
+}
+
+.voce-scura::before, .voce-chiara::before {
+  content: "";
+  display: inline-block;
+  width: calc(0.7 * var(--u));
+  height: calc(0.7 * var(--u));
+  margin-right: calc(0.3 * var(--u));
+  border-radius: 50%;
+}
+
+.voce-scura::before {
+  background-color: #404040;
+}
+
+.voce-chiara::before {
+  background-color: #FFFFFF;
+}
+
+/* HOME: PULSANTE ESPLORA I DATI (in basso a destra) */
+.pulsante-esplora {
+  position: absolute;
+  right: calc(2.7 * var(--u));
+  bottom: calc(3.3 * var(--u)); /* stessa altezza della riga della fonte */
+  display: flex;
+  align-items: center;
+  gap: calc(1.1 * var(--u)); /* spazio tra testo e freccetta */
+  box-sizing: border-box;
+  height: calc(4 * var(--u));
+  padding: 0 calc(2.2 * var(--u));
+  font-size: calc(1 * var(--u));
+  font-weight: 700;
+  color: #1E1E1E;
+  text-decoration: none;
+  background-color: #F1F1F1;
+  border-radius: 999px;
+  box-shadow:
+    -6px -6px 14px 0px #FFFFFF,
+    6px 6px 16px 0px #AEAEC0;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pulsante-esplora::after { /* la freccetta ">" */
+  content: "";
+  width: calc(0.7 * var(--u));
+  height: calc(0.7 * var(--u));
+  border-right: calc(0.2 * var(--u)) solid currentColor;
+  border-top: calc(0.2 * var(--u)) solid currentColor;
+  transform: rotate(45deg);
+}
+
+.pulsante-esplora:hover {
+  background-color: #1E1E1E;
+  color: #FFFFFF;
+  box-shadow: none;
+}
