@@ -32,7 +32,7 @@ let paddingContenitore;
 let gapBox;
 let altezzaBox;
 let larghezzaBox = [];
-let proporzioniBox = [0.221, 0.554, 0.453];
+let proporzioniBox = [0.453, 0.554, 0.453];
 
 let scorrimento = 0;
 let scorrimentoObiettivo = 0;
@@ -96,7 +96,11 @@ let spazioTitolo = 60;
 let spazioCerchi = 6;
 let tempoInizioMovimento = 0;
 let durataMovimento = 1000;
-let raggioMinimoTesto = 36;
+let raggioMinimoTesto = 9;
+
+let lettere = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "L", "M"];
+let larghezzaLegenda = 190;
+let xInizioCerchi = 220;
 
 async function setup(){
   let canvas = createCanvas(windowWidth, windowHeight - altezzaHeader);
@@ -489,8 +493,7 @@ function disegnaGraficoPanoramica(){
   //posizione e dimensione della ciambella
   let ySottoTesti = yInizioTesti + panoramicaCoabitazione.length * spazioRiga + 12;
   let spazioDisponibile = (yBox + altezzaBox -16) - ySottoTesti;
-  let diametro = min(larghezza - 48, spazioDisponibile, 150);
-
+  let diametro = min(larghezza - 48, spazioDisponibile, 220);
   let centroX = xBox + larghezza / 2;
   let centroY = ySottoTesti + spazioDisponibile / 2;
 
@@ -681,12 +684,13 @@ function leggiDatiAiuto(){
   }
 }
 
+// disegna i cerchi del grafico sulle relazioni
 function creaCerchi(){
   cerchi = [];
 
   for(let i = 0; i < destinatari.length; i++){
     cerchi.push({
-      x: random(0.3, 0.7) * larghezzaBox[2],
+      x: xInizioCerchi + random(0.2, 0.8) * (larghezzaBox[2] - xInizioCerchi),
       y: random(0.3, 0.7) * altezzaBox,
       raggio: 0,
       raggioObiettivo: 0,
@@ -734,8 +738,8 @@ function disegnaGraficoRelazione(){
   let yBox = yContenitore + paddingContenitore;
   let larghezza = larghezzaBox[2];
 
-  // scala dei raggi: dipende dalle dimensioni del box
-  let fattoreRaggio = min(larghezza, altezzaBox) * 0.038;
+  // scala dei raggi: dipende dallo spazio a destra della legenda
+  let fattoreRaggio = min(larghezza - xInizioCerchi, altezzaBox - spazioTitolo) * 0.035;
 
   // aggiorno i raggi in base ai dati
   for(let i = 0; i < destinatari.length; i++){
@@ -746,7 +750,7 @@ function disegnaGraficoRelazione(){
     cerchi[i].raggio = lerp(cerchi[i].raggio, cerchi[i].raggioObiettivo, 0.1);
   }
 
-    if(millis() - tempoInizioMovimento < durataMovimento){
+  if(millis() - tempoInizioMovimento < durataMovimento){
     aggiornaForze(larghezza);
   }
 
@@ -764,7 +768,8 @@ function disegnaGraficoRelazione(){
     ellipse(xBox + cerchi[i].x, yBox + cerchi[i].y, cerchi[i].raggio * 2);
   }
 
-  disegnaEtichetteCerchi(xBox, yBox, larghezza);
+  disegnaLettereCerchi(xBox, yBox);
+  disegnaLegenda(xBox, yBox);
 
   // titolo del grafico
   fill("#1E1E1E");
@@ -778,10 +783,10 @@ function disegnaGraficoRelazione(){
 }
 
 function aggiornaForze(larghezza){
-  let centroX = larghezza / 2;
+  let centroX = xInizioCerchi + (larghezza - xInizioCerchi) / 2;
   let centroY = spazioTitolo + (altezzaBox - spazioTitolo) / 2;
 
-  // 1. attrazione verso il centro del box
+  // 1. attrazione verso il centro della zona a destra
   for(let i = 0; i < cerchi.length; i++){
     cerchi[i].x += (centroX - cerchi[i].x) * forzaCentroX;
     cerchi[i].y += (centroY - cerchi[i].y) * forzaCentroY;
@@ -790,9 +795,9 @@ function aggiornaForze(larghezza){
   // 2. bordi e collisioni, ripetuti più volte
   for(let ripetizione = 0; ripetizione < 10; ripetizione++){
 
-    // bordi del box
+    // bordi: a sinistra si ferma dove finisce la legenda
     for(let i = 0; i < cerchi.length; i++){
-      cerchi[i].x = constrain(cerchi[i].x, cerchi[i].raggio + 10, larghezza - cerchi[i].raggio - 10);
+      cerchi[i].x = constrain(cerchi[i].x, xInizioCerchi + cerchi[i].raggio, larghezza - cerchi[i].raggio - 10);
       cerchi[i].y = constrain(cerchi[i].y, spazioTitolo + cerchi[i].raggio, altezzaBox - cerchi[i].raggio - 10);
     }
 
@@ -823,68 +828,57 @@ function aggiornaForze(larghezza){
 }
 
 function formattaPercentuale(valore){
-  return String(valore).replace(".", ",") + "%";
+  if(valore < 1){
+    return "<1%";
+  }
+  return round(valore) + "%";
 }
 
-function disegnaEtichetteCerchi(xBox, yBox, larghezza){
-  let cerchioSotto = -1;
+function disegnaLettereCerchi(xBox, yBox){
+  fill("#1E1E1E");
+  textFont("Instrument Sans");
+  textStyle(BOLD);
+  textSize(14);
+  textAlign(CENTER, CENTER);
 
   for(let i = 0; i < cerchi.length; i++){
-    let cx = xBox + cerchi[i].x;
-    let cy = yBox + cerchi[i].y;
-
     if(cerchi[i].raggio >= raggioMinimoTesto){
-      // cerchio grande: scrivo nome e percentuale dentro
-      textFont("Instrument Sans");
-      textAlign(CENTER, CENTER);
-
-      fill("#FFFFFF");
-      textStyle(NORMAL);
-      textSize(11);
-      text(destinatari[i][0], cx, cy - 8);
-
-      fill("#1E1E1E");
-      textStyle(BOLD);
-      textSize(13);
-      text(formattaPercentuale(cerchi[i].valore), cx, cy + 8);
-
-    }else if(dist(mouseX, mouseY, cx, cy) < cerchi[i].raggio + 4){
-      // cerchio piccolo con il mouse sopra
-      cerchioSotto = i;
+      text(lettere[i], xBox + cerchi[i].x, yBox + cerchi[i].y);
     }
   }
+}
 
-  // etichetta al passaggio del mouse
-  if(cerchioSotto != -1){
-    let c = cerchi[cerchioSotto];
-    let etichetta = destinatari[cerchioSotto][0] + "  " + formattaPercentuale(c.valore);
+function disegnaLegenda(xBox, yBox){
+  let xLegenda = xBox + 16;
+  let yInizio = yBox + 66;
+  let passo = (altezzaBox - 66 - 16) / destinatari.length;
 
-    textFont("Instrument Sans");
+  textFont("Instrument Sans");
+  fill("#1E1E1E");
+
+  for(let i = 0; i < destinatari.length; i++){
+    let y = yInizio + i * passo;
+
+    // lettera
     textStyle(BOLD);
-    textSize(11);
-
-    let larghezzaEtichetta = textWidth(etichetta) + 20;
-    let altezzaEtichetta = 24;
-
-    let x = xBox + c.x - larghezzaEtichetta / 2;
-    x = constrain(x, xBox + 8, xBox + larghezza - larghezzaEtichetta - 8);
-
-    let y = yBox + c.y - c.raggio - altezzaEtichetta - 6;
-    y = max(y, yBox + 8);
-
-    fill("#1E1E1E");
-    rect(x, y, larghezzaEtichetta, altezzaEtichetta, 12);
-
-    fill("#FFFFFF");
+    textSize(13);
     textAlign(LEFT, CENTER);
-    text(etichetta, x + 10, y + altezzaEtichetta / 2);
+    text(lettere[i], xLegenda, y);
+
+    // nome del destinatario
+    textStyle(NORMAL);
+    textSize(12);
+    text(destinatari[i][0], xLegenda + 22, y);
+
+    // percentuale allineata a destra
+    textStyle(BOLD);
+    textAlign(RIGHT, CENTER);
+    text(formattaPercentuale(cerchi[i].valore), xLegenda + larghezzaLegenda, y);
   }
 }
 
 function schiarisciColore(colore, percentuale){
- 
   let coloreOriginale = color(colore);
-
   return lerpColor(coloreOriginale, color("#FFFFFF"), percentuale);
 }
 
