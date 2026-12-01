@@ -68,7 +68,6 @@ async function setup(){
         nomeX: 1058, nomeY: 858,
         angolo: -7, ingrandimento: 1
     };
-
     //salvo nell'array l'ordine in cui i pezzi verranno disegnati
     pezzi = [puzzle3, puzzle2, puzzle1, puzzle6, puzzle4, puzzle5];
 }
@@ -107,7 +106,7 @@ function draw(){
     let altezzaPuzzle = 1280 * scalaPuzzle;
 
     let xPuzzle = spostamentoX;
-    //abbasso tutti i pezzi di 20 pixel
+    //abbasso tutti i pezzi
     let yPuzzle = -240 + spostamentoY;
 
     for(let i = 0; i < pezzi.length; i++){  //assegno a ogni pezzo: coordinata x e y, larghezza e altezza
@@ -181,24 +180,23 @@ function draw(){
         cursor('default');
     }
 
-    //scritta in basso a sinistra
-    fill('#393838');
+    //scritta in basso a destra
     textAlign(LEFT, TOP);
     textStyle(NORMAL);
     textSize(18);
-
-    let yTestiBasso = height - 100;
-    text("Laboratorio di Computer Grafica per l’Information Design | Anno accademico 26/27", 29, yTestiBasso);
-
-    //scritta in basso a destra
     fill('#444444');
 
+    let yTestiBasso = height - 100;
     let testoDestra = " sulle tessere per conoscere il team!";
-    let xTestoDestra = width - 30 - textWidth(testoDestra);  //posiziono la scritta a 30px dal margine destro
-    text(testoDestra, xTestoDestra, yTestiBasso);
+    let xTestoDestra = width - 30 - textWidth(testoDestra);
 
+    text(testoDestra, xTestoDestra, yTestiBasso);
     textStyle(BOLD);
-    text("Passa il mouse", xTestoDestra - textWidth("Passa il mouse"), yTestiBasso);
+    text(
+        "Passa il mouse",
+        xTestoDestra - textWidth("Passa il mouse"),
+        yTestiBasso
+    );
 }
 
 //funzione per disegnare ogni singolo puzzle
@@ -210,7 +208,7 @@ function disegnaPezzo(pezzo){
     let a = pezzo.area;
     //trovo il centro di ogni pezzo
     //(a[0] + a[2]) / 2 calcolo il punto medio tra il bordo sinistro e quello destro
-    //* scalaX adatto il la coordinata alle dimensioni del pezzo
+    //* scalaX adatto la coordinata alle dimensioni del pezzo
     //infine pezzo.x +  aggiungo la posizione orizzontale dell'immagine
     let centroX = pezzo.x + (a[0] + a[2]) / 2 * scalaX;
     let centroY = pezzo.y + (a[1] + a[3]) / 2 * scalaY;
