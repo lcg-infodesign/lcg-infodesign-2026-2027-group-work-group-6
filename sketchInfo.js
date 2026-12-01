@@ -2,13 +2,9 @@ let sfondoInfo = "#F1F1F1";
 let testoScuroInfo = "#1E1E1E";
 let testoSecondarioInfo = "#444444";
 
-let scalaInfo = 1;
-
-
 function setup() {
-  scalaInfo = windowWidth / 1512;
 
-  createCanvas(windowWidth, 1510 * scalaInfo);
+  createCanvas(windowWidth, 1510);
 
   textFont("Instrument Sans");
 }
@@ -19,7 +15,6 @@ function draw() {
   background(sfondoInfo);
 
   push();
-  scale(scalaInfo);
 
   //titolo e sottotitolo
   noStroke();

@@ -6,10 +6,23 @@ html, body {
   margin: 0;
   padding: 0;
   width: 100%;
+  height: 100%;
+  overflow: hidden;
 
   font-family: 'Instrument Sans', sans-serif;
   background-color: #F1F1F1;
   color: #202020;
+}
+
+/* Solo Progetto può scorrere */
+html.pagina-info, body.pagina-info {
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.pagina-info canvas {
+  position: static;
 }
 
 
@@ -21,14 +34,8 @@ html, body {
 
 /* HEADER */
 header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  width: 100%;
+  width: 1512px;
   height: 45px;
-  padding: 0 30px;
-  box-sizing: border-box;
 
   background-color: #F1F1F1;
 
@@ -42,10 +49,6 @@ canvas {
   top: 0;
   left: 0;
   z-index: 0;
-}
-
-.pagina-info canvas {
-  position: static;
 }
 
 /* titolo progetto (è una class) il lavoro fantasma */
@@ -73,14 +76,14 @@ canvas {
 /* menu a destra */
 nav {
   position: absolute;
-  top: 28px;
+  top: 24px;
   right: 30px;
 
   display: flex;
   align-items: center;
   gap: 46px;
 
-  font-size: 17px;
+  font-size: 15px;
   line-height: 150%;
   letter-spacing: -0.019em;
 
@@ -110,8 +113,8 @@ nav a:hover {
 
 /* logo del progetto */
 .nome-progetto img {
-  width: 65px;
+  width: 80px;
   height: auto;
   display: block;
-  transform: translateY(-8px);
+  transform: translateY(-18px);
 }
