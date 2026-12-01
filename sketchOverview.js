@@ -166,38 +166,53 @@ function draw() {
 
   pop();
 
-  //come leggere la visualizzazione
+  //spiegazione della visualizzazione
   push();
 
   noStroke();
-  fill("#444444");
-  textStyle(BOLD);
-  textSize(18);
-  text("COME LEGGERE LA VISUALIZZAZIONE", 30, 133);
-
   fill("#1E1E1E");
+
+  textAlign(LEFT, TOP);
   textStyle(NORMAL);
-  textSize(14);
-  text("1 pallino = 1 persona su 100", 30, 156);
-  text("Ogni tessera rappresenta 100 persone del genere e della fascia d’età indicati. I colori distinguono le fasce d’età.", 30, 174);
+  textSize(16);
 
-  fill("#444444");
-  circle(40, 199, 12);
+  //testi sotto il sottotitolo
+  text("1 pallino = 1 persona su 100", 32, 130);
+
+  text(
+      "Ogni tessera rappresenta 100 persone del genere e della fascia d'età indicati. I colori distinguono le fasce d'età.",
+      32, 154
+  );
+
+  //legenda
+  textStyle(BOLD);
+  textSize(16);
+
+  //aiuta per 20 ore o più
+  noStroke();
+  fill("#52B5D5");
+  circle(40, 187, 12);
+
   fill("#1E1E1E");
-  text("Aiuta per 20h o più/sett.", 53, 194);
+  text("Aiuta per 20h o più/sett.", 49, 180);
 
-  fill("#F6F6F6");
-  stroke("#444444cf");
-  strokeWeight(3);
-  circle(254, 199, 12);
+  //aiuta per meno di 20 ore
+  fill("#F1F1F1");
+  stroke("#52B5D5");
+  strokeWeight(2.5);
+  circle(266, 187, 12);
+
   noStroke();
   fill("#1E1E1E");
-  text("Aiuta per meno 20h/sett.", 267, 194);
+  text("Aiuta per meno 20h/sett.", 275, 180);
 
-  fill("#fffefe");
-  circle(490, 199, 12);
+  //non presta aiuto
+  noStroke();
+  fill("#FFFFFF");
+  circle(497, 187, 12);
+
   fill("#1E1E1E");
-  text("Non presta aiuto", 503, 194);
+  text("Non presta aiuto", 506, 180);
 
   pop();
 

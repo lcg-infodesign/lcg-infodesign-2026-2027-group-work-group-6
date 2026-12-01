@@ -109,3 +109,11 @@ nav a.attiva {
 nav a:hover {
   text-decoration: underline;
 }
+
+/* logo del progetto */
+.nome-progetto img {
+  width: 65px;
+  height: auto;
+  display: block;
+  transform: translateY(-8px);
+}
