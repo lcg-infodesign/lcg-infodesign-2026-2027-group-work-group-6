@@ -575,7 +575,7 @@ function disegnaGraficoPanoramicaConfronto(indiceBox, genereSelezionato, etaSele
   textStyle(BOLD);
   textSize(16);
   textAlign(LEFT, TOP);
-  text("Destinatari dell'aiuto", xBox + 16, yBox + 18);
+  text("01| Panoramica destinatari dell'aiuto", xBox + 16, yBox + 18);
 
   // colori degli spicchi a partire dalla fascia d'età
   let coloreNonCoabitanti = coloriEta[etaSelezionata];
@@ -588,15 +588,15 @@ function disegnaGraficoPanoramicaConfronto(indiceBox, genereSelezionato, etaSele
   let altezzaContenuto = (yBox + altezza - 16) - yInizioContenuto;
   let centroVerticale = yInizioContenuto + altezzaContenuto / 2;
 
-  // scritte a sinistra e ciambella a destra
+  // scritte della legenda
   let margineInterno = 16;
   let gapLaterale = 14;
   let larghezzaLegenda = min(155, larghezza * 0.46);
   let larghezzaAreaCiambella = max(50, larghezza - margineInterno * 2 - larghezzaLegenda - gapLaterale);
 
-  let xLegenda = xBox + margineInterno;
+  let xLegenda = xBox + margineInterno * 4;
   let xFineLegenda = xLegenda + larghezzaLegenda;
-  let spazioRiga = 28;
+  let spazioRiga = 50;
   let altezzaBloccoTesti = panoramicaCoabitazione.length * spazioRiga;
   let yInizioTesti = centroVerticale - altezzaBloccoTesti / 2;
 
@@ -604,19 +604,19 @@ function disegnaGraficoPanoramicaConfronto(indiceBox, genereSelezionato, etaSele
     let yRiga = yInizioTesti + i * spazioRiga;
 
     fill(coloriSpicchi[i]);
-    ellipse(xLegenda + 5, yRiga + 6, 10, 10);
+    ellipse(xLegenda + 10, yRiga + 14, 22, 22);
 
     fill("#303030");
     textStyle(NORMAL);
-    textSize(12);
-    textAlign(LEFT, TOP);
-    text(panoramicaCoabitazione[i][0], xLegenda + 16, yRiga);
+    textSize(20);
+    textAlign(LEFT, CENTER);
+    text(panoramicaCoabitazione[i][0], xLegenda + 30, yRiga + 14);
 
     fill("#1E1E1E");
     textStyle(BOLD);
-    textSize(14);
-    textAlign(RIGHT, TOP);
-    text(round(valori[i]) + "%", xFineLegenda, yRiga);
+    textSize(17);
+    textAlign(RIGHT, CENTER);
+    text(round(valori[i]) + "%", xFineLegenda + 80, yRiga + 14);
   }
 
   // calcolo del totale per gli angoli della ciambella
@@ -629,28 +629,31 @@ function disegnaGraficoPanoramicaConfronto(indiceBox, genereSelezionato, etaSele
   }
 
   // dimensione e centro della ciambella a destra
-  let diametro = min(larghezzaAreaCiambella - 12, altezzaContenuto - 16, 150);
-  diametro = max(diametro, 36);
+   let diametro = min(larghezzaAreaCiambella - 4, altezzaContenuto - 8, 300);
+   diametro = max(diametro, 36);
 
-  let xAreaCiambella = xFineLegenda + gapLaterale;
-  let centroX = xAreaCiambella + larghezzaAreaCiambella / 2;
-  let centroY = centroVerticale;
+   let xAreaCiambella = xFineLegenda + gapLaterale;
+   let centroX = xAreaCiambella + larghezzaAreaCiambella / 2 +20;
+   let centroY = centroVerticale;
 
-  let angoloInizio = -HALF_PI;
+   let angoloInizio = -HALF_PI;
 
-  for(let i = 0; i < valori.length; i++){
-    let ampiezza = (valori[i] / totale) * TWO_PI;
-    fill(coloriSpicchi[i]);
-    arc(centroX, centroY, diametro, diametro, angoloInizio, angoloInizio + ampiezza, PIE);
-    angoloInizio = angoloInizio + ampiezza;
-  }
+for(let i = 0; i < valori.length; i++){
 
+  let ampiezza = (valori[i] / totale) * TWO_PI;
+
+  fill(coloriSpicchi[i]);
+  arc(centroX, centroY, diametro, diametro, angoloInizio, angoloInizio + ampiezza, PIE);
+
+  angoloInizio = angoloInizio + ampiezza;
+}
   // cerchio centrale per creare il foro della ciambella
   fill(coloriEtaChiari[etaSelezionata]);
   ellipse(centroX, centroY, diametro * 0.55, diametro * 0.55);
 
   drawingContext.restore();
 }
+
 
 function disegnaGraficoTipologiaAiutoConfronto(indiceBox, genereSelezionato, etaSelezionata, valori){
   leggiDatiConfronto(genereSelezionato, etaSelezionata, tipologieAiuto, valori);
