@@ -190,21 +190,21 @@ function draw() {
 
   //aiuta per 20 ore o più
   noStroke();
-  fill("#52B5D5");
+  fill("#444444");
   circle(40, 187, 12);
 
   fill("#1E1E1E");
-  text("Aiuta per 20h o più/sett.", 49, 180);
+  text("Aiuta per 20h o più/sett.", 52, 180);
 
   //aiuta per meno di 20 ore
   fill("#F1F1F1");
-  stroke("#52B5D5");
+  stroke("#535353");
   strokeWeight(2.5);
   circle(266, 187, 12);
 
   noStroke();
   fill("#1E1E1E");
-  text("Aiuta per meno 20h/sett.", 275, 180);
+  text("Aiuta per meno 20h/sett.", 278, 180);
 
   //non presta aiuto
   noStroke();
@@ -212,7 +212,7 @@ function draw() {
   circle(497, 187, 12);
 
   fill("#1E1E1E");
-  text("Non presta aiuto", 506, 180);
+  text("Non presta aiuto", 509, 180);
 
   pop();
 

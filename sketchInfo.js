@@ -1,398 +1,346 @@
-let marginePagina = 25;
-let spazioPannelli = 16;
+let sfondoInfo = "#F1F1F1";
+let testoScuroInfo = "#1E1E1E";
+let testoSecondarioInfo = "#444444";
 
-let sfondo = "#F1F1F1";
-let testoScuro = "#1E1E1E";
-let testoSecondario = "#444444";
+let scalaInfo = 1;
 
-let colori = [
-  "#C4E2EB", // azzurro
-  "#F5E7C0", // giallo
-  "#F2C9B8", // arancio
-  "#F4DEEE", // rosa
-  "#D3D3F6"  // viola
-];
-
-let coloriTitoli = [
-  "#438D7B",
-  "#B68B2F",
-  "#C66D56",
-  "#B77DAA",
-  "#7777C6"
-];
-
-let coloriEta = [
-  "#52B5D5",
-  "#8383F7",
-  "#EA336C",
-  "#F2A8DF",
-  "#EC612A",
-  "#F6C543",
-  "#54B8A0"
-];
-let scalaPagina = 1;
-let larghezzaLogica;
-let altezzaLogica;
-
-// CONTENUTI
-
-let titoli = [
-  ["01", "IL TEMA", "Perché il lavoro fantasma?"],
-  ["02", "IL DATASET", "Da dove provengono i dati?"],
-  ["03", "GLI OBIETTIVI DI CONOSCENZA", "Cosa vogliamo raccontare?"],
-  ["04", "L’ELABORAZIONE DEI DATI", "Come abbiamo elaborato i dati?"],
-  ["05", "LE SCELTE PROGETTUALI", "Come abbiamo dato forma ai dati?"]
-];
-
-let testi = [
-  [
-    "Abbiamo scelto di indagare l’aiuto informale, che comprende tutte quelle attività svolte gratuitamente a sostegno di familiari, amici, vicini e altre persone, dalla semplice compagnia all’assistenza quotidiana.",
-    "Nonostante il suo valore sociale, l’impegno che comporta rimane spesso invisibile e viene dato per scontato.",
-    "Da qui nasce Il lavoro fantasma: un progetto che, attraverso i dati, vuole dare visibilità e valore al lavoro di cura."
-  ],
-  [
-    "Il progetto si basa sulle tavole statistiche della pubblicazione Istat Aiuti dati, ricevuti e reti di solidarietà – Anno 2024, realizzata a partire dall’indagine Famiglie e soggetti sociali.¹",
-    "La rilevazione ha coinvolto 27.274 persone maggiorenni distribuite sul territorio italiano.²",
-    "Il dataset è organizzato in 27 tavole che riportano informazioni su caratteristiche sociodemografiche, tipologie di aiuto, destinatari, condizioni di coabitazione e tempo dedicato alla cura. I dati sono espressi in valori assoluti (in migliaia) e percentuali."
-  ],
-  [
-    "Il progetto si articola in tre livelli di conoscenza, che accompagnano l’utente in un progressivo approfondimento del fenomeno."
-  ],
-  [
-    "Abbiamo costruito il database di progetto selezionando e riorganizzando le tavole Istat 2, 3, 6, 12, 13, 14, 17 e 18, in funzione degli obiettivi di conoscenza.",
-    "Per l’overview abbiamo messo in relazione la quota di caregiver (tav. 12) con la distribuzione delle ore settimanali dedicate alla cura (tav. 17).",
-    "Nelle tavole originali, la distribuzione delle ore di cura è calcolata considerando esclusivamente i caregiver. Abbiamo rielaborato queste percentuali per includere anche chi non svolge attività di caregiving, ottenendo una rappresentazione su 100 individui per genere e fascia d’età.",
-    "Nel dettaglio, le informazioni relative alla coabitazione, alle tipologie di aiuto e ai destinatari sono organizzate per genere e fascia d’età, mantenendo distinte le rispettive popolazioni di riferimento."
-  ],
-  [
-    "Il sistema visivo si sviluppa a partire da due elementi: il pallino e il puzzle. Il primo rappresenta l’individuo attraverso una forma semplice e neutra; il secondo richiama la collaborazione e l’interdipendenza tra le persone.",
-    "I sette colori scelti identificano le sette fasce d’età, mentre il riempimento dei pallini distingue i livelli di intensità della cura. Le forme essenziali, i colori vivaci e la tipografia definiscono un linguaggio dal carattere educativo, pensato per facilitare la comprensione dei dati.",
-    "L’interazione diventa parte della narrazione: la distribuzione e il raggruppamento dei pallini offrono due prospettive dello stesso fenomeno, mentre la selezione delle tessere e il confronto tra gruppi demografici consentono di approfondirne le diverse dimensioni."
-  ]
-];
-
-let obiettivi = [
-  ["01  |  Home – La diffusione", "Comprendere quanto sia diffuso l’aiuto informale a persone non coabitanti."],
-  ["02  |  Overview – L’intensità", "Comprendere quanto tempo viene dedicato alla cura e come varia l’intensità dell’aiuto in relazione al genere e all’età."],
-  ["03  |  Dettaglio – Le relazioni e le attività", "Esplorare le condizioni di coabitazione con le persone assistite e approfondire le tipologie di aiuto e le relazioni con i destinatari non coabitanti."]
-];
-
-
-// SETUP
 
 function setup() {
-  let canvas = createCanvas(windowWidth, windowHeight - 45);
-  canvas.position(0, 45);
-  canvas.style("display", "block");
+  scalaInfo = windowWidth / 1512;
+
+  createCanvas(windowWidth, 1510 * scalaInfo);
 
   textFont("Instrument Sans");
-  frameRate(30);
 }
-
-
-// DISEGNO PRINCIPALE
 
 
 function draw() {
-  background(sfondo);
 
-  let altezzaBase = 1090;
-
-  scalaPagina = min(1, height / altezzaBase);
-  larghezzaLogica = width / scalaPagina;
-  altezzaLogica = height / scalaPagina;
+  background(sfondoInfo);
 
   push();
-  scale(scalaPagina);
+  scale(scalaInfo);
 
-  disegnaTitolo();
-
-  let x = marginePagina;
-  let y = 125;
-
-  // Riserviamo uno spazio fisso in fondo per il footer
-  let h = altezzaLogica - y - 50;
-  let w = larghezzaLogica - marginePagina * 2;
-
-  disegnaContenitore(x, y, w, h);
-
-  let m = 18;
-  let wi = w - m * 2;
-  let col = (wi - spazioPannelli) / 2;
-
-  // Spazio realmente disponibile per i tre livelli
-  let spazioInterno = h - m * 2 - spazioPannelli * 2;
-
-  let h1 = 270;
-  let h2 = 330;
-  let h3 = spazioInterno - h1 - h2;
-
-  let x1 = x + m;
-  let x2 = x1 + col + spazioPannelli;
-
-  let y1 = y + m;
-  let y2 = y1 + h1 + spazioPannelli;
-  let y3 = y2 + h2 + spazioPannelli;
-
-  disegnaSezione(0, x1, y1, col, h1);
-  disegnaSezione(1, x2, y1, col, h1);
-  disegnaSezione(2, x1, y2, col, h2);
-  disegnaSezione(3, x2, y2, col, h2);
-  disegnaSezione(4, x1, y3, wi, h3);
-
-  // Footer disegnato nell'area riservata sotto il contenitore
-  disegnaFooter(larghezzaLogica, altezzaLogica);
-
-  pop();
-}
-
-
-function altezzaPaginaInfo() {
-  let altezzaContenitore = 948;
-  let fondoContenitore = 145 + altezzaContenitore;
-
-  return max(windowHeight - 45, fondoContenitore + 55);
-}
-
-
-// TITOLO
-
-function disegnaTitolo() {
+  //titolo e sottotitolo
   noStroke();
   textAlign(LEFT, TOP);
 
-  fill(testoScuro);
+  fill(testoScuroInfo);
   textStyle(BOLD);
-  textSize(42);
-  text("Il progetto, pezzo per pezzo", 30, 30);
+  textSize(40);
+  textLeading(46);
+  text("Il lavoro fantasma, pezzo per pezzo", 32, 40);
 
-  fill(testoSecondario);
+  fill(testoSecondarioInfo);
   textStyle(ITALIC);
-  textSize(18);
-  text("Illustriamo le scelte metodologiche e progettuali alla base del sito.", 31, 82);
-}
+  textSize(28);
+  text("Le scelte metodologiche e progettuali alla base del sito", 32, 90);
 
+  //contenitore bianco con ombre
+  disegnaContenitoreInfo(30, 173, 1452, 1227);
 
-// CONTENITORE
+  //contenitori colorati
+  //tema
+  disegnaBoxInfo(
+    46, 188, 622, 342,
+    "#C5E3DC", "#54B8A0",
+    "01 | IL TEMA",
+    "Perché il lavoro fantasma?"
+  );
 
-function disegnaContenitore(x, y, w, h) {
-  push();
-  noStroke();
-  fill("#F6F6F6");
+  //dataset
+  disegnaBoxInfo(
+    683, 188, 784, 342,
+    "#F5E7C0", "#F6C543",
+    "02 | IL DATASET",
+    "Da dove provengono i dati?"
+  );
 
-  drawingContext.shadowColor = "#FFFFFF";
-  drawingContext.shadowBlur = 29;
-  drawingContext.shadowOffsetX = -9;
-  drawingContext.shadowOffsetY = -9;
-  rect(x, y, w, h, 28);
+  //obiettivi di conoscenza
+  disegnaBoxInfo(
+    46, 545, 702, 415,
+    "#F2C9B8", "#EC612A",
+    "03 | GLI OBIETTIVI DI CONOSCENZA",
+    "Cosa vogliamo raccontare?"
+  );
 
-  drawingContext.shadowColor = "#AEAEC0";
-  drawingContext.shadowBlur = 16;
-  drawingContext.shadowOffsetX = 4;
-  drawingContext.shadowOffsetY = 4;
-  rect(x, y, w, h, 28);
+  //elaborazione dei dati
+  disegnaBoxInfo(
+    763, 545, 704, 415,
+    "#F4DEEE", "#F2A8DF",
+    "04 | L’ELABORAZIONE DEI DATI",
+    "Come abbiamo elaborato i dati?"
+  );
 
-  drawingContext.shadowBlur = 0;
-  drawingContext.shadowOffsetX = 0;
-  drawingContext.shadowOffsetY = 0;
-  pop();
-}
+  //scelte progettuali
+  disegnaBoxInfo(
+    46, 975, 1421, 410,
+    "#D3D3F6", "#8383F7",
+    "05 | LE SCELTE PROGETTUALI",
+    "Come abbiamo dato forma ai dati?"
+  );
 
+  //testo 1
+  disegnaParagrafoInfo(
+    "Abbiamo scelto di indagare l’aiuto informale, che comprende tutte quelle attività svolte gratuitamente a sostegno di familiari, amici, vicini e altre persone, dalla semplice compagnia all’assistenza quotidiana.",
+    75, 288, 565
+  );
+  disegnaParagrafoInfo(
+    "Nonostante il suo valore sociale, l’impegno che comporta rimane spesso invisibile e viene dato per scontato.",
+    75, 390, 565
+  );
+  disegnaParagrafoInfo(
+    "Da qui nasce Il lavoro fantasma: un progetto che, attraverso i dati, vuole dare visibilità e valore al lavoro di cura.",
+    75, 450, 565
+  );
 
-// PANNELLI
-
-function disegnaSezione(n, x, y, w, h) {
-  push();
-
-  noStroke();
-  fill(colori[n]);
-  rect(x, y, w, h, 19);
-
-  let m = 28;
-  let tx = x + m;
-  let tw = w - m * 2;
-
-  fill(coloriTitoli[n]);
-  textAlign(LEFT, TOP);
-  textStyle(BOLD);
-  textSize(24);
-  text(titoli[n][0] + "  " + titoli[n][1], tx, y + 17);
-
-  fill(testoSecondario);
+  //testo 2
+  disegnaParagrafoInfo(
+    "Il progetto si basa sulle tavole statistiche della pubblicazione Istat Aiuti dati, ricevuti e reti di solidarietà – Anno 2024, realizzata a partire dall’indagine Famiglie e soggetti sociali.¹",
+    711, 288, 725
+  );
+  disegnaParagrafoInfo(
+    "La rilevazione ha coinvolto 27.274 persone maggiorenni distribuite sul territorio italiano.²",
+    711, 350, 725
+  );
+  disegnaParagrafoInfo(
+    "Il dataset è organizzato in 27 tavole che riportano informazioni su caratteristiche sociodemografiche, tipologie di aiuto, destinatari, condizioni di coabitazione e tempo dedicato alla cura. I dati sono espressi in valori assoluti (in migliaia) e percentuali.",
+    711, 390, 725
+  );
+  //note dataset
+  fill(testoSecondarioInfo);
   textStyle(ITALIC);
-  textSize(16);
-  text(titoli[n][2], tx, y + 50);
+  textSize(12);
+  textLeading(13);
+  text("¹ Pubblicazione Istat.  ² Fonte: Istat, nota metodologica, p. 13.", 711, 499);
 
-  let ty = y + 72;
+  //testo 3
+  disegnaParagrafoInfo(
+    "Il progetto si articola in tre livelli di conoscenza, che accompagnano l’utente in un progressivo approfondimento del fenomeno.",
+    75, 651, 644
+  );
+  disegnaVoceInfo(
+    "01 | Home - La diffusione",
+    "Comprendere quanto sia diffuso l’aiuto informale a persone non coabitanti.",
+    75, 714, 644
+  );
+  disegnaVoceInfo(
+    "02 | Overview - L’intensità",
+    "Comprendere quanto tempo viene dedicato alla cura e come varia l’intensità dell’aiuto in relazione al genere e all’età.",
+    75, 779, 644
+  );
+  disegnaVoceInfo(
+    "03 | Dettaglio - Le relazioni e le attività",
+    "Esplorare le condizioni di coabitazione con le persone assistite e approfondire le tipologie di aiuto e le relazioni con i destinatari non coabitanti.",
+    75, 862, 644
+  );
 
-  if (n === 4) {
-    tw = w * 0.54;
-  }
+  //testo 4
+  disegnaParagrafoInfo(
+    "Abbiamo costruito il database di progetto selezionando e riorganizzando le tavole Istat 2, 3, 6, 12, 13, 14, 17 e 18, in funzione degli obiettivi di conoscenza. I dati utilizzati sono quelli percentuali, approssimatoial numero intero più vicino.",
+    791, 651, 646
+  );
+  disegnaParagrafoInfo(
+    "Per l’overview abbiamo messo in relazione la percentuale di persone che prestano o non prestano aiuto informale (tav. 12) con la distribuzione delle ore settimanali dedicate alla cura (tav. 17).",
+    791, 730, 646
+  );
+  disegnaParagrafoInfo(
+    "Poiché la tavola 17 considera esclusivamente chi presta aiuto, abbiamo rielaborato le percentuali per includere anche chi non lo presta, ottenendo una rappresentazione su 100 persone per ciascun genere e fascia d’età.",
+    791, 795, 646
+  );
+  disegnaParagrafoInfo(
+    "Nel dettaglio, le informazioni relative alla coabitazione, alle tipologie di aiuto e ai destinatari sono organizzate per genere e fascia d’età, mantenendo distinte le rispettive popolazioni di riferimento.",
+    791, 879, 646
+  );
 
-  ty = disegnaParagrafi(testi[n], tx, ty, tw);
+  //testo 5
+  disegnaParagrafoInfo(
+    "Il sistema visivo si sviluppa a partire da due elementi: il pallino e il puzzle. Il primo rappresenta l’individuo attraverso una forma semplice e neutra; il secondo richiama la collaborazione e l’interdipendenza tra le persone.",
+    75, 1081, 650
+  );
+  disegnaParagrafoInfo(
+    "I sette colori scelti identificano le sette fasce d’età, mentre il riempimento dei pallini distingue i livelli di intensità della cura. Le forme essenziali, i colori vivaci e la tipografia definiscono un linguaggio dal carattere educativo, pensato per facilitare la comprensione dei dati.",
+    75, 1162, 650
+  );
+  disegnaParagrafoInfo(
+    "L’interazione diventa parte della narrazione: la distribuzione e il raggruppamento dei pallini offrono due prospettive dello stesso fenomeno, mentre la selezione delle tessere e il confronto tra gruppi demografici consentono di approfondirne le diverse dimensioni.",
+    75, 1267, 650
+  );
 
-  if (n === 1) {
-    textStyle(ITALIC);
-    textSize(11);
-    text("¹ Pubblicazione Istat.  ² Fonte: Istat, nota metodologica, p. 13.", tx, y + h - 22);
-  }
-
-  if (n === 2) {
-    ty += 12;
-    for (let ob of obiettivi) {
-      fill(testoScuro);
-      textStyle(BOLD);
-      textSize(14);
-      text(ob[0], tx, ty);
-      ty = disegnaParagrafo(ob[1], tx, ty + 19, tw) + 8;
-    }
-  }
-
-  if (n === 4) {
-    disegnaLegenda(x + w * 0.62, y + 43, w * 0.34);
-  }
-
-  pop();
-}
-
-
-// TESTI E ANDATA A CAPO
-
-function disegnaParagrafi(paragrafi, x, y, w) {
-  let ty = y;
-
-  for (let p of paragrafi) {
-    ty = disegnaParagrafo(p, x, ty, w) + 10;
-  }
-
-  return ty;
-}
-
-function disegnaParagrafo(testo, x, y, w) {
-  textFont("Instrument Sans");
-  textSize(16);
+  //disegno legenda nel contenitore viola
+  disegnaLegendaInfo();
+  //scritta in fondo alla pagina
+  fill(testoSecondarioInfo);
+  noStroke();
   textStyle(NORMAL);
   textAlign(LEFT, TOP);
-  fill(testoSecondario);
-  noStroke();
+  textSize(16);
+  text(
+    "Politecnico di Milano | Corso di laurea in Design della comunicazione | Laboratorio di Computer Grafica per l'Information Design | Anno accademico 26/27",
+    32, 1450
+  );
 
-  let parole = testo.split(" ");
-  let riga = "";
-  let ty = y;
-
-  for (let parola of parole) {
-    let prova = riga === "" ? parola : riga + " " + parola;
-
-    if (textWidth(prova) > w && riga !== "") {
-      text(riga, x, ty);
-      ty += 20;
-      riga = parola;
-    } else {
-      riga = prova;
-    }
-  }
-
-  if (riga !== "") {
-    text(riga, x, ty);
-    ty += 20;
-  }
-
-  return ty;
+  pop();
 }
 
-// LEGENDA
 
-function disegnaLegenda(x, y, w) {
+//creo funzione per disegnare contenitore bianco con ombra
+function disegnaContenitoreInfo(x, y, larghezza, altezza) {
+
+  push();
+
+  noStroke();
+
+  //ombra del contenitore
+  drawingContext.shadowColor = "#AEAEC0";
+  drawingContext.shadowBlur = 17;
+  drawingContext.shadowOffsetY = 5;
+
+  fill("#F1F1F1");
+  rect(x, y, larghezza, altezza, 30);
+
+  pop();
+}
+
+//funzione per disegnare contenitori colorati
+function disegnaBoxInfo(x, y, larghezza, altezza, coloreSfondo, coloreTitolo, titolo, domanda) {
+
+  noStroke();
+
+  //rettangolo colorato
+  fill(coloreSfondo);
+  rect(x, y, larghezza, altezza, 20);
+  //titolo del contenitore
+  fill(coloreTitolo);
+  textAlign(LEFT, TOP);
+  textStyle(BOLD);
+  textSize(26);
+
+  text(titolo, x + 29, y + 28);
+
+  //domanda sotto il titolo
+  fill(testoSecondarioInfo);
+  textStyle(ITALIC);
+  textSize(22);
+
+  text(domanda, x + 29, y + 63);
+}
+
+//funzione per scrivere paragrafi
+function disegnaParagrafoInfo(testo, x, y, larghezza) {
+
+  noStroke();
+  fill(testoScuroInfo);
+
+  textStyle(NORMAL);
+  textAlign(LEFT, TOP);
+  textSize(18);
+  textLeading(21);
+
+  //quando si raggiunge la larghezza indicata il testo va capo
+  text(testo, x, y, larghezza);
+}
+
+//funzione per sottotitolo
+function disegnaVoceInfo(titolo, descrizione, x, y, larghezza) {
+
+  fill(testoScuroInfo);
+  textAlign(LEFT, TOP);
+  textStyle(BOLD);
+  textSize(18);
+
+  text(titolo, x, y);
+
+  //descrizione sotto il titolo
+  disegnaParagrafoInfo(descrizione, x, y + 22, larghezza);
+}
+
+//funzione per disegnare legenda
+function disegnaLegendaInfo() {
+
   let viola = "#8383F7";
 
+  //pallino e pezzo di puzzle
   noStroke();
   fill(viola);
-  circle(x + 13, y + 14, 22);
 
-  disegnaPuzzle(x + w * 0.48, y - 5, 48);
+  circle(920, 1065, 40);
 
-  fill(testoSecondario);
-  textAlign(LEFT, TOP);
-  textSize(13);
+  disegnaPuzzleInfo(1170, 1040, 66);
+
+  //spiegazioni
+  fill(testoSecondarioInfo);
+  textSize(17);
   textStyle(ITALIC);
-  text("Il pallino", x + 65, y + 1);
-  text("Il puzzle", x + w * 0.48 + 65, y + 1);
+
+  text("Il pallino", 960, 1045);
+  text("Il puzzle", 1260, 1045);
 
   textStyle(BOLD);
-  text("l’individuo", x + 65, y + 16);
-  text("la collaborazione", x + w * 0.48 + 65, y + 16);
 
-  let yc = y + 100;
+  text("l’individuo", 960, 1065);
+  text("la collaborazione", 1260, 1065);
 
-  for (let i = 0; i < coloriEta.length; i++) {
+  //colori delle fasce d'età
+  let coloriEta = [
+    "#52B5D5",
+    "#8383F7",
+    "#EA336C",
+    "#F2A8DF",
+    "#EC612A",
+    "#F6C543",
+    "#54B8A0"
+  ];
+
+  noStroke();
+
+  for (let i = 0; i < 7; i++) {
     fill(coloriEta[i]);
-    circle(x + i * (w * 0.11), yc, 40);
+    circle(920 + i * 52, 1185, 40);
   }
 
-  fill(testoSecondario);
+  fill(testoSecondarioInfo);
   textStyle(ITALIC);
-  text("I colori", x + w * 0.72, yc - 10);
+  text("I colori", 1280, 1164);
+
   textStyle(BOLD);
-  text("le fasce d’età", x + w * 0.72, yc + 5);
+  text("le fasce d’età", 1280, 1185);
 
-  let yi = y + 170;
-
-  noStroke();
+  //tre livelli di intensità
+  //pallino pieno
   fill(viola);
-  circle(x + 13, yi, 40);
-
-  fill("#FFFFFF");
+  circle(920, 1293, 40);
+  //pallino vuoto con contorno viola
+  fill("#F1F1F1");
   stroke(viola);
   strokeWeight(6);
-  circle(x + 67, yi, 40);
-
+  circle(972, 1293, 40);
+  //pallino bianco
   noStroke();
-  fill("#FFFFFF");
-  circle(x + 121, yi, 40);
+  fill("#F1F1F1");
+  circle(1024, 1293, 40);
 
-  fill(testoSecondario);
+  //testo
+  fill(testoSecondarioInfo);
   textStyle(ITALIC);
-  text("Il riempimento", x + 155, yi - 10);
+  text("Il riempimento", 1065, 1273);
   textStyle(BOLD);
-  text("l’intensità della cura", x + 155, yi + 5);
-
-  textStyle(NORMAL);
+  text("l’intensità della cura", 1065, 1294);
 }
 
+//funzione per disegnare il puzzle
+function disegnaPuzzleInfo(x, y, dimensione) {
 
-// PUZZLE
-
-function disegnaPuzzle(x, y, d) {
   noStroke();
   fill("#8383F7");
-  rect(x, y + d * 0.2, d, d * 0.8, 7);
-  circle(x + d / 2, y + d * 0.2, d * 0.48);
 
-  fill("#D3D3F3");
-  circle(x + d / 2, y + d, d * 0.42);
-}
+  //sporgenza sul lato destro
+  circle(
+    x + dimensione,
+    y + dimensione / 4,
+    dimensione / 4
+  );
 
-
-// FOOTER
-
-function disegnaFooter(w, h) {
-  fill(testoSecondario);
-  noStroke();
-  textAlign(CENTER, CENTER);
-  textStyle(NORMAL);
-  textSize(11);
-
-  text(
-  "Politecnico di Milano  |  Corso di laurea in Design della comunicazione  |  Laboratorio di Computer Grafica per l'Information Design  |  Anno accademico 26/27",
-  w / 2,
-  h - 25
-);
-}
-
-
-// RIDIMENSIONAMENTO
-
-function windowResized() {
-  resizeCanvas(windowWidth, windowHeight - 45);
-  redraw();
+  //corpo del puzzle con angoli arrotondati
+  rect(x, y, dimensione - 5, dimensione - 5, 7);
 }
