@@ -37,7 +37,7 @@ let scorrimento = 0;
 let scorrimentoObiettivo = 0;
 let raggioFreccia = 20;
 
-let larghezzaPulsante = 120;
+let larghezzaPulsante = 160;
 let distanzaPulsanti = 30;
 let spazioBarre = 8;
 
@@ -315,10 +315,11 @@ function mousePressed(){
     }
   }
 
-  // click sui pulsanti in basso
+  // click sui pulsanti in alto
   let yPulsanti = calcolaYPulsanti();
+  let xPulsante = width - margine - larghezzaPulsante;
 
-  if(mouseSuPulsante(margine, yPulsanti)){
+  if(mouseSuPulsante(xPulsante, yPulsanti)){
     window.location.href = "dettaglio.html";
   }
 }
@@ -436,15 +437,18 @@ function calcolaMisure(){
   }
 }
 
+//posizione verticale dei pulsanti
 function calcolaYPulsanti(){
-  return yContenitore + altezzaBox + paddingContenitore * 2 + distanzaPulsanti;
+  return ySelettori - altezzaSelettore - 25;
 }
+
 
 function disegnaPulsante(testo, x, y, verso){
   let hover = mouseSuPulsante(x, y);
 
   disegnaContenitore(x, y, larghezzaPulsante, altezzaSelettore, altezzaSelettore / 2);
 
+  //cambio colore
   if(hover){
     fill('#1E1E1E');
     noStroke();
@@ -462,7 +466,8 @@ function disegnaPulsante(testo, x, y, verso){
   textSize(11);
   textAlign(CENTER, CENTER);
 
-  let xFreccetta;
+  let xFreccetta; //posizione orizzontale freccia
+  // orientamento della freccia
   if(verso == -1){
     xFreccetta = x + 20;
     text(testo, x + larghezzaPulsante / 2 + 10, y + altezzaSelettore / 2);
@@ -471,7 +476,7 @@ function disegnaPulsante(testo, x, y, verso){
     text(testo, x + larghezzaPulsante / 2 - 10, y + altezzaSelettore / 2);
   }
 
-  let yFreccetta = y + altezzaSelettore / 2;
+  let yFreccetta = y + altezzaSelettore / 2; //poszione verticale
   stroke(coloreTesto);
   strokeWeight(1.5);
   noFill();
@@ -480,11 +485,12 @@ function disegnaPulsante(testo, x, y, verso){
   noStroke();
 }
 
+//pulsante torna al dettaglio
 function disegnaPulsanti(){
   let y = calcolaYPulsanti();
-  let xIndietro = margine;
+  let xIndietro = width - margine - larghezzaPulsante;
 
-  disegnaPulsante("INDIETRO", xIndietro, y, -1);
+  disegnaPulsante("TORNA AL DETTAGLIO", xIndietro, y, -1);
 
   if(mouseSuPulsante(xIndietro, y)){
     cursor(HAND);
