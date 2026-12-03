@@ -258,13 +258,11 @@ function mousePressed(){
     }
   }
 
-  // click sui pulsanti in basso
+  // click sui pulsanti in alto
   let yPulsanti = calcolaYPulsanti();
+  let xPulsante = width - margine - larghezzaPulsante;
 
-  if(mouseSuPulsante(margine, yPulsanti)){
-    window.location.href = "overview.html";
-  }
-  if(mouseSuPulsante(width - margine - larghezzaPulsante, yPulsanti)){
+  if(mouseSuPulsante(xPulsante, yPulsanti)){
     window.location.href = "dettaglioConfronto.html?genere=" + genereSelezionato + "&eta=" + etaSelezionata;
   }
 }
@@ -362,7 +360,7 @@ function calcolaMisure(){
 }
 
 function calcolaYPulsanti(){
-  return yContenitore + altezzaBox + paddingContenitore * 2 + distanzaPulsanti;
+  return ySelettori - altezzaSelettore - 25;;
 }
 
 function disegnaPulsante(testo, x, y, verso){
@@ -407,13 +405,11 @@ function disegnaPulsante(testo, x, y, verso){
 
 function disegnaPulsanti(){
   let y = calcolaYPulsanti();
-  let xIndietro = margine;
   let xConfronta = width - margine - larghezzaPulsante;
 
-  disegnaPulsante("INDIETRO", xIndietro, y, -1);
   disegnaPulsante("CONFRONTA", xConfronta, y, 1);
 
-  if(mouseSuPulsante(xIndietro, y) || mouseSuPulsante(xConfronta, y)){
+  if(mouseSuPulsante(xConfronta, y)){
     cursor(HAND);
   }else{
     cursor(ARROW);
