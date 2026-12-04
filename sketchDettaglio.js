@@ -71,6 +71,9 @@ let tipologieAiuto = [
 // valori delle percentuali
 let valoriAiuto = [];
 
+let inizioAnimazioneAiuto = 0;
+let durataAnimazioneAiuto = 900;
+
 // destinatari dell'aiuto e colonne del CSV
 let destinatari = [
   ["Padre", "tavola_6_padre"],
@@ -124,6 +127,7 @@ async function setup(){
   calcolaMisure();
   creaCerchi();
   tempoInizioMovimento = millis();
+  inizioAnimazioneAiuto = millis();
 }
 
 function draw(){
@@ -235,12 +239,14 @@ function mousePressed(){
     if(mouseX >= margine && mouseX <= margine + larghezzaGenere){
       let indice = floor((mouseX - margine) / (larghezzaGenere / generi.length));
       genereSelezionato = generi[indice];
+      inizioAnimazioneAiuto = millis();
       tempoInizioMovimento = millis();
     }
 
     // click sul selettore dell'età
     if(mouseX >= xSecondaSezione && mouseX <= xSecondaSezione + larghezzaEta){
       etaSelezionata = floor((mouseX - xSecondaSezione) / (larghezzaEta / fasceEta.length));
+      inizioAnimazioneAiuto = millis();
       tempoInizioMovimento = millis();
     }
   }
@@ -575,32 +581,46 @@ function disegnaGraficoTipologiaAiuto(){
     fill("#FFFFFF");
     rect(x, yBarra, larghezzaBarra, altezzaBarra, 10);
 
-    // calcolo la lunghezza proporzionale alla percentuale
-    let lunghezzaPiena = map(
-      valoriAiuto[i],
-      0,
-      40,
-      0,
-      larghezzaBarra
-    );
+    
+   // calcolo l'avanzamento dell'animazione
+  let ritardo = i * 45;
 
-    lunghezzaPiena = min(lunghezzaPiena, larghezzaBarra);
+  let avanzamento = constrain(
+  (millis() - inizioAnimazioneAiuto - ritardo) / durataAnimazioneAiuto,
+  0,
+  1
+  );
 
-    // barra colorata
-    fill(coloriEta[etaSelezionata]);
-    rect(x, yBarra, lunghezzaPiena, altezzaBarra, 10);
+  // movimento progressivo e morbido
+  let movimento = 1 - pow(1 - avanzamento, 3);
 
-    // percentuale accanto alla barra
-    fill("#1E1E1E");
-    textStyle(BOLD);
-    textSize(12);
-    textAlign(LEFT, CENTER);
+  // lunghezza finale della barra in base alla percentuale
+  let lunghezzaFinale = map(
+  valoriAiuto[i],
+  0,
+  100,
+  0,
+  larghezzaBarra
+);
 
-    text(
-      round(valoriAiuto[i]) + "%",
-      x + larghezzaBarra + 12,
-      yBarra + altezzaBarra / 2
-    );
+// lunghezza animata
+let lunghezzaPiena = lunghezzaFinale * movimento;
+
+// barra colorata
+fill(coloriEta[etaSelezionata]);
+rect(x, yBarra, lunghezzaPiena, altezzaBarra, 10);
+
+// percentuale con dissolvenza
+fill(30, 30, 30, 255 * avanzamento);
+textStyle(BOLD);
+textSize(12);
+textAlign(LEFT, CENTER);
+
+text(
+  round(valoriAiuto[i]) + "%",
+  x + larghezzaBarra + 12,
+  yBarra + altezzaBarra / 2
+);
   }
 
   drawingContext.restore();

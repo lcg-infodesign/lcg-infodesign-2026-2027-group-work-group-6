@@ -72,6 +72,10 @@ let tipologieAiuto = [
 // valori delle percentuali
 let valoriAiuto1 = [];
 let valoriAiuto2 = [];
+// animazione grafici tipologia di aiuto
+let inizioAnimazioneAiuto1 = 0;
+let inizioAnimazioneAiuto2 = 0;
+let durataAnimazioneAiuto = 900;
 
 // destinatari dell'aiuto e colonne del CSV
 let destinatari = [
@@ -125,6 +129,8 @@ async function setup(){
   creaCerchi(cerchi2, larghezzaBox[5] - paddingContenitore * 2);
   tempoInizioMovimento1 = millis();
   tempoInizioMovimento2 = millis();
+  inizioAnimazioneAiuto1 = millis();
+  inizioAnimazioneAiuto2 = millis();
 
 }
 
@@ -271,24 +277,28 @@ function mousePressed(){
     if(mouseX >= xPrimaBarra && mouseX < xPrimaBarra + larghezzaGenere){
       let indice = floor((mouseX - xPrimaBarra) / (larghezzaGenere / generi.length));
       genereSelezionato1 = generi[indice];
+      inizioAnimazioneAiuto1 = millis();
       tempoInizioMovimento1 = millis();
     }
     // seconda barra (età)
     if(mouseX >= xSecondaBarra && mouseX < xSecondaBarra + larghezzaEta){
       let indice = floor((mouseX - xSecondaBarra) / (larghezzaEta / fasceEta.length));
       etaSelezionata1 = indice;
+      inizioAnimazioneAiuto1 = millis();
       tempoInizioMovimento1 = millis();
     }
     // terza barra (genere)
     if(mouseX >= xTerzaBarra && mouseX < xTerzaBarra + larghezzaGenere){
       let indice = floor((mouseX - xTerzaBarra) / (larghezzaGenere / generi.length));
       genereSelezionato2 = generi[indice];
+      inizioAnimazioneAiuto2 = millis();
       tempoInizioMovimento2 = millis();
     }
     // quarta barra (età)
     if(mouseX >= xQuartaBarra && mouseX < xQuartaBarra + larghezzaEta){
       let indice = floor((mouseX - xQuartaBarra) / (larghezzaEta / fasceEta.length));
       etaSelezionata2 = indice;
+      inizioAnimazioneAiuto2 = millis();
       tempoInizioMovimento2 = millis();
 
     }
@@ -304,6 +314,10 @@ function mousePressed(){
     if(scorrimentoObiettivo < calcolaScorrimentoMassimo()){
       scorrimentoObiettivo += spostamento; // aumenta la distanza, i rettangoli vanno verso sx
       scorrimentoObiettivo = min(scorrimentoObiettivo, calcolaScorrimentoMassimo()); // evita di superare il limite
+
+    // riavvia l'animazione dei grafici dell'aiuto
+    inizioAnimazioneAiuto1 = millis();
+    inizioAnimazioneAiuto2 = millis();
     }
   }
 
@@ -730,20 +744,56 @@ function disegnaGraficoTipologiaAiutoConfronto(indiceBox, genereSelezionato, eta
     fill("#FFFFFF");
     rect(x, yBarra, larghezzaBarra, altezzaBarra, 10);
 
-    // calcolo la lunghezza proporzionale alla percentuale
-    let lunghezzaPiena = map(valori[i], 0, 40, 0, larghezzaBarra);
-    lunghezzaPiena = constrain(lunghezzaPiena, 0, larghezzaBarra);
+    
+    // animazione progressiva delle barre
+    let inizioAnimazione = indiceBox == 2
+    ? inizioAnimazioneAiuto1
+    : inizioAnimazioneAiuto2;
 
-    // barra colorata
-    fill(coloriEta[etaSelezionata]);
-    rect(x, yBarra, lunghezzaPiena, altezzaBarra, 10);
+  let ritardo = i * 45;
 
-    // percentuale accanto alla barra
-    fill("#1E1E1E");
-    textStyle(BOLD);
-    textSize(11);
-    textAlign(LEFT, CENTER);
-    text(round(valori[i]) + "%", x + larghezzaBarra + 8, yBarra + altezzaBarra / 2);
+  let avanzamento = constrain(
+  (millis() - inizioAnimazione - ritardo) / durataAnimazioneAiuto,
+  0,
+  1
+  );
+
+  // movimento morbido
+  let movimento = 1 - pow(1 - avanzamento, 3);
+
+// lunghezza finale su base 100
+  let lunghezzaFinale = map(
+  valori[i],
+  0,
+  100,
+  0,
+  larghezzaBarra
+  );
+
+lunghezzaFinale = constrain(
+  lunghezzaFinale,
+  0,
+  larghezzaBarra
+  );
+
+  // lunghezza animata
+  let lunghezzaPiena = lunghezzaFinale * movimento;
+
+  // barra colorata
+  fill(coloriEta[etaSelezionata]);
+  rect(x, yBarra, lunghezzaPiena, altezzaBarra, 10);
+
+  // percentuale con dissolvenza
+  fill(30, 30, 30, 255 * avanzamento);
+  textStyle(BOLD);
+  textSize(11);
+  textAlign(LEFT, CENTER);
+
+  text(
+  round(valori[i]) + "%",
+  x + larghezzaBarra + 8,
+  yBarra + altezzaBarra / 2
+  );
   }
 
   // titolo del grafico
