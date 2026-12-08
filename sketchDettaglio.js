@@ -271,14 +271,16 @@ function mousePressed(){
 
 // box rosa
 function disegnaContenitoreGrafici(){
+  scorrimento = lerp(scorrimento, scorrimentoObiettivo, 0.15);
+
+  // il rettangolo bianco può sbordare dalla pagina
+  let area = calcolaAreaContenitore();
   let larghezzaContenitore = width - margine * 2;
   let altezzaContenitore = altezzaBox + paddingContenitore * 2;
 
-  disegnaContenitore(margine, yContenitore, larghezzaContenitore, altezzaContenitore, 24);
+  disegnaContenitore(area.x, yContenitore, area.larghezza, altezzaContenitore, 24);
 
-  scorrimento = lerp(scorrimento, scorrimentoObiettivo, 0.15);
-
-  // tutto quello che disegno tra save e restore viene tagliato al contenitore
+  // i box colorati si tagliano ai bordi normali del contenitore
   drawingContext.save();
   drawingContext.beginPath();
   drawingContext.roundRect(margine, yContenitore, larghezzaContenitore, altezzaContenitore, 24);
@@ -296,7 +298,7 @@ function disegnaContenitoreGrafici(){
 
   drawingContext.restore();
 
-// disegno i grafici dentro i box
+  // disegno i grafici dentro i box
   disegnaGraficoPanoramica();
   disegnaGraficoTipologiaAiuto();
   disegnaGraficoRelazione();
@@ -356,9 +358,13 @@ function calcolaMisure(){
   altezzaBox = height - yContenitore - paddingContenitore * 2 - spazioSotto;
   altezzaBox = max(altezzaBox, 150);
 
-  for(let i = 0; i < proporzioniBox.length; i++){
-    larghezzaBox[i] = width * proporzioniBox[i];
-  }
+  // larghezza del primo e del terzo box dalle proporzioni
+  larghezzaBox[0] = width * proporzioniBox[0];
+  larghezzaBox[2] = width * proporzioniBox[2];
+
+  // il secondo box occupa tutto lo spazio che resta accanto al primo
+  let spazioVisibile = width - margine * 2 - paddingContenitore * 2;
+  larghezzaBox[1] = spazioVisibile - larghezzaBox[0] - gapBox;
 }
 
 function calcolaYPulsanti(){
@@ -435,6 +441,7 @@ function disegnaGraficoPanoramica(){
   let larghezza = larghezzaBox[0];
 
   drawingContext.save();
+  tagliaAlContenitore();
   drawingContext.beginPath();
   drawingContext.roundRect(xBox, yBox, larghezza, altezzaBox, 20);
   drawingContext.clip();
@@ -913,4 +920,26 @@ function tagliaAlContenitore(){
   drawingContext.beginPath();
   drawingContext.roundRect(margine, yContenitore, larghezzaContenitore, altezzaContenitore, 24);
   drawingContext.clip();
+}
+
+// posizione e larghezza del contenitore bianco: sborda dal lato dove c'è altro contenuto
+function calcolaAreaContenitore(){
+  let larghezzaNormale = width - margine * 2;
+  let scorrimentoMassimo = calcolaScorrimentoMassimo();
+
+  // niente da scorrere: il contenitore resta com'è
+  if(scorrimentoMassimo == 0){
+    return { x: margine, larghezza: larghezzaNormale };
+  }
+
+  // quanto siamo avanti nello scorrimento: 0 all'inizio, 1 alla fine
+  let progresso = constrain(scorrimento / scorrimentoMassimo, 0, 1);
+
+  // di quanto il contenitore esce dalla finestra (oltre il margine)
+  let estensione = margine + 60;
+
+  let sinistra = margine - estensione * progresso;
+  let destra = width - margine + estensione * (1 - progresso);
+
+  return { x: sinistra, larghezza: destra - sinistra };
 }
