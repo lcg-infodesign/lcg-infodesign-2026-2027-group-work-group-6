@@ -662,8 +662,9 @@ function disegnaGraficoPanoramicaConfronto(indiceBox, genereSelezionato, etaSele
 
    let xAreaCiambella = xFineLegenda + gapLaterale;
    let centroX = xAreaCiambella + larghezzaAreaCiambella / 2 +20;
-   let centroY = centroVerticale;
-
+   let altezzaRigaAiuto = (altezza - 74) / 6;
+   let yFondoUltimaBarra = yBox + 56 + 5 * altezzaRigaAiuto + 27;
+   let centroY = yFondoUltimaBarra - diametro / 2;
 
 let angoloInizio = -HALF_PI;
 
