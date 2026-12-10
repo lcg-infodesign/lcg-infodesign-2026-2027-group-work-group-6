@@ -106,6 +106,11 @@ let spazioTitolo = 60;
 let spazioCerchi = 6;
 let raggioMinimoTesto = 36;
 
+//variabili per il grafico a ciambella
+let inizioAnimazioneCiambella1 = 0;
+let inizioAnimazioneCiambella2 = 0;
+let durataAnimazioneCiambella = 900;
+
 async function setup(){
   let canvas = createCanvas(windowWidth, windowHeight - altezzaHeader);
   canvas.style('display', 'block');
@@ -127,6 +132,9 @@ async function setup(){
   tempoInizioMovimento2 = millis();
   inizioAnimazioneAiuto1 = millis();
   inizioAnimazioneAiuto2 = millis();
+
+  inizioAnimazioneCiambella1 = millis();
+  inizioAnimazioneCiambella2 = millis();
 
 }
 
@@ -275,6 +283,7 @@ function mousePressed(){
       genereSelezionato1 = generi[indice];
       inizioAnimazioneAiuto1 = millis();
       tempoInizioMovimento1 = millis();
+      inizioAnimazioneCiambella1 = millis();
     }
     // seconda barra (età)
     if(mouseX >= xSecondaBarra && mouseX < xSecondaBarra + larghezzaEta){
@@ -282,6 +291,7 @@ function mousePressed(){
       etaSelezionata1 = indice;
       inizioAnimazioneAiuto1 = millis();
       tempoInizioMovimento1 = millis();
+      inizioAnimazioneCiambella1 = millis();
     }
     // terza barra (genere)
     if(mouseX >= xTerzaBarra && mouseX < xTerzaBarra + larghezzaGenere){
@@ -289,6 +299,7 @@ function mousePressed(){
       genereSelezionato2 = generi[indice];
       inizioAnimazioneAiuto2 = millis();
       tempoInizioMovimento2 = millis();
+      inizioAnimazioneCiambella2 = millis();
     }
     // quarta barra (età)
     if(mouseX >= xQuartaBarra && mouseX < xQuartaBarra + larghezzaEta){
@@ -296,6 +307,7 @@ function mousePressed(){
       etaSelezionata2 = indice;
       inizioAnimazioneAiuto2 = millis();
       tempoInizioMovimento2 = millis();
+      inizioAnimazioneCiambella2 = millis();
 
     }
   }
@@ -591,7 +603,7 @@ function disegnaGraficoPanoramicaConfronto(indiceBox, genereSelezionato, etaSele
   textStyle(BOLD);
   textSize(16);
   textAlign(LEFT, TOP);
-  text("01| Panoramica destinatari dell'aiuto", xBox + 16, yBox + 18);
+  text("01 |  Destinatari dell'aiuto", xBox + 16, yBox + 18);
 
   // colori degli spicchi a partire dalla fascia d'età
   let coloreNonCoabitanti = coloriEta[etaSelezionata];
@@ -652,17 +664,37 @@ function disegnaGraficoPanoramicaConfronto(indiceBox, genereSelezionato, etaSele
    let centroX = xAreaCiambella + larghezzaAreaCiambella / 2 +20;
    let centroY = centroVerticale;
 
-   let angoloInizio = -HALF_PI;
 
+let angoloInizio = -HALF_PI;
+
+// scelgo il timer della prima o della seconda card
+let inizioAnimazione;
+
+if(indiceBox == 0){
+  inizioAnimazione = inizioAnimazioneCiambella1;
+}else{
+  inizioAnimazione = inizioAnimazioneCiambella2;
+}
+
+// svolgimento dell'animazione
+let avanzamento = constrain((millis() - inizioAnimazione) / durataAnimazioneCiambella, 0, 1);
+
+// movimento morbido
+let movimento = avanzamento;
+
+// disegno progressivamente gli spicchi
 for(let i = 0; i < valori.length; i++){
 
   let ampiezza = (valori[i] / totale) * TWO_PI;
 
-  fill(coloriSpicchi[i]);
-  arc(centroX, centroY, diametro, diametro, angoloInizio, angoloInizio + ampiezza, PIE);
+  let ampiezzaAnimata = ampiezza * movimento;
 
+  fill(coloriSpicchi[i]);
+
+  arc(centroX, centroY, diametro, diametro, angoloInizio, angoloInizio + ampiezzaAnimata, PIE);
   angoloInizio = angoloInizio + ampiezza;
 }
+
   // cerchio centrale per creare il foro della ciambella
   fill(coloriEtaChiari[etaSelezionata]);
   ellipse(centroX, centroY, diametro * 0.55, diametro * 0.55);
@@ -698,7 +730,7 @@ function disegnaGraficoTipologiaAiutoConfronto(indiceBox, genereSelezionato, eta
   textStyle(BOLD);
   textSize(16);
   textAlign(LEFT, TOP);
-  text("Tipologia di aiuto", xBox + 16, yBox + 18);
+  text("02 |  Tipologia di aiuto", xBox + 16, yBox + 18);
 
   // dimensioni delle due colonne
   let margineInterno = 16;
@@ -792,12 +824,6 @@ lunghezzaFinale = constrain(
   );
   }
 
-  // titolo del grafico
-  fill("#1E1E1E");
-  textStyle(BOLD);
-  textSize(16);
-  textAlign(LEFT, TOP);
-  text("Tipologia di aiuto", xBox + 16, yBox + 18);
 
   drawingContext.restore();
 }
@@ -903,7 +929,7 @@ function disegnaGraficoRelazioneConfronto(indiceBox, genereSelezionato, etaSelez
   textAlign(LEFT, TOP);
 
   text(
-    "Relazione con i destinatari",
+    "02 |  Relazione con i destinatari",
     xBox + 16,
     yBox + 18
   );
