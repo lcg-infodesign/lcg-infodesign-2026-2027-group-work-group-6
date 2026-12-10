@@ -273,17 +273,15 @@ function mousePressed(){
 function disegnaContenitoreGrafici(){
   scorrimento = lerp(scorrimento, scorrimentoObiettivo, 0.15);
 
-  // il rettangolo bianco può sbordare dalla pagina
   let area = calcolaAreaContenitore();
-  let larghezzaContenitore = width - margine * 2;
   let altezzaContenitore = altezzaBox + paddingContenitore * 2;
 
   disegnaContenitore(area.x, yContenitore, area.larghezza, altezzaContenitore, 24);
 
-  // i box colorati si tagliano ai bordi normali del contenitore
+  // tutto quello che disegno tra save e restore viene tagliato al contenitore
   drawingContext.save();
   drawingContext.beginPath();
-  drawingContext.roundRect(margine, yContenitore, larghezzaContenitore, altezzaContenitore, 24);
+  drawingContext.roundRect(area.x, yContenitore, area.larghezza, altezzaContenitore, 24);
   drawingContext.clip();
 
   fill(coloriEtaChiari[etaSelezionata]);
@@ -914,11 +912,11 @@ function schiarisciColore(colore, percentuale){
 
 // taglia tutto ciò che viene disegnato fuori dal contenitore grande
 function tagliaAlContenitore(){
-  let larghezzaContenitore = width - margine * 2;
+  let area = calcolaAreaContenitore();
   let altezzaContenitore = altezzaBox + paddingContenitore * 2;
 
   drawingContext.beginPath();
-  drawingContext.roundRect(margine, yContenitore, larghezzaContenitore, altezzaContenitore, 24);
+  drawingContext.roundRect(area.x, yContenitore, area.larghezza, altezzaContenitore, 24);
   drawingContext.clip();
 }
 
