@@ -2,15 +2,15 @@ let data;
 
 //pulsanti ordina e disordina
 let ordinaAttivo = false;  //ricorda quale dei due pulsanti è selezionato
-let xBottoni = 110;
-let yBottoni = 738;
+let xBottoni = 1228;
+let yBottoni = 184;
 
 //griglia
 let marginePagina = 30;
 let spazioColonne = 15;
 let larghezzaColonna;
 let xSinistra = 32;
-let ySinistra = 30;
+let ySinistra = 40;
 
 //array fasce d'età per leggere il dataset
 let fasceEtaCSV = [
@@ -59,9 +59,9 @@ let avanzamentoOrdina = 0;
 //posizione e dimensioni dei puzzle
 let larghezzaPezzo = 176.54;
 let altezzaPezzo = 175.47;
-let xPezzi = 135.73;  //mi serve per centrare i pezzi di puzzle 
-let yPuzzleDonne = 266.32;
-let yPuzzleUomini = 517.32;
+let xPezzi = 175.73;  //mi serve per centrare i pezzi di puzzle 
+let yPuzzleDonne = 283.32;
+let yPuzzleUomini = 539.32;
 
 //salvo quale puzzle si trova sotto il cursore
 let indiceHover = -1;  //all'inizio non si trova su nessun pezzo quindi gli assegno un valore diverso dall'indice dei pezzi
@@ -211,20 +211,20 @@ function draw() {
 
   fill("#444444");
   textSize(28);
-  textStyle(ITALIC);
+  textStyle(NORMAL);
 
   //Italia creo una variabile perchè mi serve poi calcolare lo sppazio che il testo occupa in larghezza
-  let ySottotitolo = 80;
+  let ySottotitolo = 90;
   let testoItalia = "Italia,";
   text(testoItalia, xSinistra, ySottotitolo);
   //2024 grassetto
   let xAnno = xSinistra + textWidth(testoItalia) + 6; //funzione che calcola la larghezza del testo
-  textStyle(BOLDITALIC);
-  text("2024", xAnno, ySottotitolo);
+  textStyle(BOLD);
+  text(" 2024", xAnno, ySottotitolo);
   //dopo 2024
   let xTesto = xAnno + textWidth("2024");
-  textStyle(ITALIC);
-  text(". Intensità dell’aiuto informale per genere e fasce d’età.", xTesto, ySottotitolo);
+  textStyle(NORMAL);
+  text(" . Intensità dell’aiuto informale per genere e fasce d’età.", xTesto, ySottotitolo);
 
   pop();
 
@@ -236,45 +236,45 @@ function draw() {
 
   textAlign(LEFT, TOP);
   textStyle(NORMAL);
-  textSize(20);
+  textSize(18);
 
   //testi sotto il sottotitolo
-  text("1 pallino = 1 persona su 100", 32, 130);
+  text("1 pallino = 1 persona su 100", xSinistra, 142);
 
   text(
       "Ogni tessera rappresenta 100 persone del genere e della fascia d'età indicati. I colori distinguono le fasce d'età.",
-      32, 154
+      xSinistra, 168
   );
 
   //legenda
-  textStyle(BOLD);
-  textSize(20);
+  textStyle(NORMAL);
+  textSize(18);
 
   //aiuta per 20 ore o più
   noStroke();
   fill("#444444");
-  circle(40, 187, 12);
+  circle(xSinistra + 8, 205, 12);
 
   fill("#1E1E1E");
-  text("Aiuta per 20h o più/sett.", 52, 180);
+  text("Aiuta per 20h o più/sett.", xSinistra + 20, 198);
 
   //aiuta per meno di 20 ore
   fill("#F1F1F1");
   stroke("#535353");
   strokeWeight(2.5);
-  circle(266, 187, 12);
+  circle(xSinistra + 244, 205, 12);
 
   noStroke();
   fill("#1E1E1E");
-  text("Aiuta per meno 20h/sett.", 278, 180);
+  text("Aiuta per meno 20h/sett.", xSinistra + 256, 198);
 
   //non presta aiuto
   noStroke();
   fill("#FFFFFF");
-  circle(497, 187, 12);
+  circle(xSinistra + 485, 205, 12);
 
   fill("#1E1E1E");
-  text("Non presta aiuto", 509, 180);
+  text("Non presta aiuto", xSinistra + 497, 198);
 
   pop();
 
@@ -282,22 +282,22 @@ function draw() {
   disegnaBottoni();
 
   //chiamo funzione contenitore ombra donne
-  disegnaContenitore(118, 238, 1288, 230, 18.4);
+  disegnaContenitore(158, 254, 1288, 234, 18.4);
 
   fill("#444444");
   textStyle(BOLD);
   textSize(20);
   textAlign(LEFT, TOP);
-  text("DONNE", 30, 341);
+  text("DONNE", xSinistra, 360);
 
   //chiamo funzione contenitore ombra uomini
-  disegnaContenitore(118, 489, 1288, 230, 18.4);
+  disegnaContenitore(158, 510, 1288, 234, 18.4);
 
   fill("#444444");
   textStyle(BOLD);
   textSize(20);
   textAlign(LEFT, TOP);
-  text("UOMINI", 30, 592);
+  text("UOMINI", xSinistra, 616);
 
   //chiamo funzione disegno i pezzi arrotondati e i cerchi per gli incastri
   disegnaPuzzle(yPuzzleDonne);
@@ -332,8 +332,8 @@ function draw() {
     textStyle(BOLD);
     textSize(18);
     textAlign(CENTER, TOP);
-    text(fasceEta[i], xPezzo + larghezzaPezzo / 2, 246.13);
-    text(fasceEta[i], xPezzo + larghezzaPezzo / 2, 497.13);
+    text(fasceEta[i], xPezzo + larghezzaPezzo / 2, 263);
+    text(fasceEta[i], xPezzo + larghezzaPezzo / 2, 519);
 
     //percentuali delle donne sotto i puzzle
     let centroPezzo = xPezzo + larghezzaPezzo / 2;
@@ -342,50 +342,66 @@ function draw() {
 
     textSize(18);
     textStyle(BOLD);
-    textAlign(LEFT, TOP);
+    textAlign(LEFT, CENTER);
+
+    let testoPiu20Donne = piu20Donne + "%";
+    let testoMeno20Donne = meno20Donne + "%";
+    let larghezzaGruppoDonne = 12 + 5 + textWidth(testoPiu20Donne) + 16 + 12 + 5 + textWidth(testoMeno20Donne);
+    let xGruppoDonne = centroPezzo - larghezzaGruppoDonne / 2;
+    let yPercentualiDonne = 473.395;
+    let yCerchiDonne = 473.395;
 
     //cerchietto pieno
     noStroke();
     fill(coloriEta[i]);
-    circle(centroPezzo - 29, 452, 10);
+    circle(xGruppoDonne + 6, yCerchiDonne, 12);
     //scritta percentuale a fianco
     noStroke();
     fill("#1E1E1E");
-    text(piu20Donne + "%", centroPezzo - 20, 447);  //in questo modo stampo per es.8%
+    text(testoPiu20Donne, xGruppoDonne + 17, yPercentualiDonne);  //in questo modo stampo per es.8%
 
     //cerchietto con contorno
     noFill();
     stroke(coloriEta[i]);
-    strokeWeight(2.76);
-    circle(centroPezzo + 12, 452, 10);
+    strokeWeight(2.5);
+    let xCerchioContornoDonne = xGruppoDonne + 12 + 5 + textWidth(testoPiu20Donne) + 16 + 6;
+    circle(xCerchioContornoDonne, yCerchiDonne, 12);
     noStroke();
     fill("#1E1E1E");
-    text(meno20Donne + "%", centroPezzo + 21, 447);
+    text(testoMeno20Donne, xCerchioContornoDonne + 11, yPercentualiDonne);
 
     //percentuali degli uomini sotto i puzzle
     let meno20Uomini = round(datiUomini[i][0]);
     let piu20Uomini = round(datiUomini[i][1]);
 
-    textSize(12);
+    textSize(18);
     textStyle(BOLD);
-    textAlign(LEFT, TOP);
+    textAlign(LEFT, CENTER);
+
+    let testoPiu20Uomini = piu20Uomini + "%";
+    let testoMeno20Uomini = meno20Uomini + "%";
+    let larghezzaGruppoUomini = 12 + 5 + textWidth(testoPiu20Uomini) + 16 + 12 + 5 + textWidth(testoMeno20Uomini);
+    let xGruppoUomini = centroPezzo - larghezzaGruppoUomini / 2;
+    let yPercentualiUomini = 729.395;
+    let yCerchiUomini = 729.395;
 
     //cerchietto pieno
     noStroke();
     fill(coloriEta[i]);
-    circle(centroPezzo - 29, 703, 10);
+    circle(xGruppoUomini + 6, yCerchiUomini, 12);
     noStroke();
     fill("#1E1E1E");
-    text(piu20Uomini + "%", centroPezzo - 20, 698);
+    text(testoPiu20Uomini, xGruppoUomini + 17, yPercentualiUomini);
 
     //cerchietto con contorno
     noFill();
     stroke(coloriEta[i]);
-    strokeWeight(2.76);
-    circle(centroPezzo + 12, 703, 10);
+    strokeWeight(2.5);
+    let xCerchioContornoUomini = xGruppoUomini + 12 + 5 + textWidth(testoPiu20Uomini) + 16 + 6;
+    circle(xCerchioContornoUomini, yCerchiUomini, 12);
     noStroke();
     fill("#1E1E1E");
-    text(meno20Uomini + "%", centroPezzo + 21, 698);
+    text(testoMeno20Uomini, xCerchioContornoUomini + 11, yPercentualiUomini);
   }
 
   //controllo se il cursore si trova sopra un pezzo di puzzle
@@ -800,8 +816,7 @@ function mousePressed() {
       }
 
       //puzzle degli uomini
-      if (mouseY >= yPuzzleUomini && mouseY <= yPuzzleUomini + altezzaPezzo
-      ) {
+      if (mouseY >= yPuzzleUomini && mouseY <= yPuzzleUomini + altezzaPezzo) {
         window.location.href = "dettaglio.html?genere=UOMO&eta=" + i;
         return;
       }

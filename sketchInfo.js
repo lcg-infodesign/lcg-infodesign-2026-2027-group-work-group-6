@@ -30,7 +30,7 @@ function draw() {
   text("Il lavoro fantasma, pezzo per pezzo", 32, 40);
 
   fill(testoSecondarioInfo);
-  textStyle(ITALIC);
+  textStyle(NORMAL);
   textSize(28);
   text("Le scelte metodologiche e progettuali alla base del sito", 32, 90);
 
