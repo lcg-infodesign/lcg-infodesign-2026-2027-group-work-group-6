@@ -201,7 +201,7 @@ function draw() {
   //titolo
   fill("#1E1E1E");
   textStyle(BOLD);
-  textSize(50);
+  textSize(40);
   textLeading(46);  //distanza verticale tra le righe
 
   text("Chi si prende cura degli altri e per quanto tempo?", xSinistra, ySinistra);

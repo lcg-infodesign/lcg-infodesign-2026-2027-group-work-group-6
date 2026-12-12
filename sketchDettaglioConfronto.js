@@ -605,7 +605,7 @@ function disegnaGraficoPanoramicaConfronto(indiceBox, genereSelezionato, etaSele
   // titolo del grafico
   fill("#1E1E1E");
   textStyle(BOLD);
-  textSize(16);
+  textSize(20);
   textAlign(LEFT, TOP);
   text("01 |  Destinatari dell'aiuto", xBox + 16, yBox + 18);
 
@@ -640,13 +640,13 @@ function disegnaGraficoPanoramicaConfronto(indiceBox, genereSelezionato, etaSele
 
     fill("#303030");
     textStyle(NORMAL);
-    textSize(20);
+    textSize(18);
     textAlign(LEFT, CENTER);
     text(panoramicaCoabitazione[i][0], xLegenda + 30, yRiga + 14);
 
     fill("#1E1E1E");
     textStyle(BOLD);
-    textSize(17);
+    textSize(18);
     textAlign(RIGHT, CENTER);
     text(round(valori[i]) + "%", xFineLegenda + 80, yRiga + 14);
   }
@@ -733,7 +733,7 @@ function disegnaGraficoTipologiaAiutoConfronto(indiceBox, genereSelezionato, eta
   // titolo del grafico
   fill("#1E1E1E");
   textStyle(BOLD);
-  textSize(16);
+  textSize(20);
   textAlign(LEFT, TOP);
   text("02 |  Tipologia di aiuto", xBox + 16, yBox + 18);
 
@@ -762,7 +762,7 @@ function disegnaGraficoTipologiaAiutoConfronto(indiceBox, genereSelezionato, eta
     // nome della tipologia
     fill("#303030");
     textStyle(NORMAL);
-    textSize(11);
+    textSize(18);
     textAlign(LEFT, TOP);
     text(tipologieAiuto[i][0], x, y);
 
@@ -819,7 +819,7 @@ lunghezzaFinale = constrain(
   // percentuale con dissolvenza
   fill(30, 30, 30, 255 * avanzamento);
   textStyle(BOLD);
-  textSize(11);
+  textSize(18);
   textAlign(LEFT, CENTER);
 
   text(

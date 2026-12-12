@@ -142,10 +142,10 @@ function draw(){
   fill('#202020');
   textFont('Instrument Sans');
   textStyle(BOLD);
-  textSize(38);
+  textSize(40);
   textLeading(40);
   textAlign(LEFT, TOP);
-  text("A chi viene prestato aiuto, attraverso quali\nattività e a quali persone?", margine, 18 + scostamentoVerticale);
+  text("A chi viene prestato aiuto, attraverso quali attività e a quali persone?", margine, 18 + scostamentoVerticale);
   // sottotitolo
   fill('#3A3A3A');
   textStyle(ITALIC);
