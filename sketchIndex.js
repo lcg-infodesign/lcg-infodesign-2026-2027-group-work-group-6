@@ -290,7 +290,7 @@ function draw() {
       let opacitaSpiegazione = avanzamentoSpiegazione * (1 - avanzamentoOrdina);
 
       disegnaSpiegazioneHome(
-        "Nella\nvisualizzazione,\ncosì come nella\nsocietà,\ni caregiver\npassano spesso\ninosservati.",
+        "Distribuiti nella\nsocietà, proprio\ncome nella\nvisualizzazione,\nchi svolge il lavoro\ndi caregiver rimane\nspesso invisibile.",
         xSpiegazione, ySequenza, 7, opacitaSpiegazione
       );
     }

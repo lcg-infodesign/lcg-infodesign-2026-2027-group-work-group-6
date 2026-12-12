@@ -3,7 +3,7 @@ let data;
 //pulsanti ordina e disordina
 let ordinaAttivo = false;  //ricorda quale dei due pulsanti è selezionato
 let xBottoni = 1228;
-let yBottoni = 184;
+let yBottoni = 189;
 
 //griglia
 let marginePagina = 30;
@@ -60,8 +60,8 @@ let avanzamentoOrdina = 0;
 let larghezzaPezzo = 176.54;
 let altezzaPezzo = 175.47;
 let xPezzi = 175.73;  //mi serve per centrare i pezzi di puzzle 
-let yPuzzleDonne = 283.32;
-let yPuzzleUomini = 539.32;
+let yPuzzleDonne = 288.32;
+let yPuzzleUomini = 544.32;
 
 //salvo quale puzzle si trova sotto il cursore
 let indiceHover = -1;  //all'inizio non si trova su nessun pezzo quindi gli assegno un valore diverso dall'indice dei pezzi
@@ -220,11 +220,11 @@ function draw() {
   //2024 grassetto
   let xAnno = xSinistra + textWidth(testoItalia) + 6; //funzione che calcola la larghezza del testo
   textStyle(BOLD);
-  text(" 2024", xAnno, ySottotitolo);
+  text("2024", xAnno, ySottotitolo);
   //dopo 2024
   let xTesto = xAnno + textWidth("2024");
   textStyle(NORMAL);
-  text(" . Intensità dell’aiuto informale per genere e fasce d’età.", xTesto, ySottotitolo);
+  text(". Intensità dell’aiuto informale per genere e fasce d’età.", xTesto, ySottotitolo);
 
   pop();
 
@@ -282,22 +282,22 @@ function draw() {
   disegnaBottoni();
 
   //chiamo funzione contenitore ombra donne
-  disegnaContenitore(158, 254, 1288, 234, 18.4);
+  disegnaContenitore(158, 259, 1288, 234, 18.4);
 
   fill("#444444");
   textStyle(BOLD);
   textSize(20);
   textAlign(LEFT, TOP);
-  text("DONNE", xSinistra, 360);
+  text("DONNE", xSinistra, 365);
 
   //chiamo funzione contenitore ombra uomini
-  disegnaContenitore(158, 510, 1288, 234, 18.4);
+  disegnaContenitore(158, 515, 1288, 234, 18.4);
 
   fill("#444444");
   textStyle(BOLD);
   textSize(20);
   textAlign(LEFT, TOP);
-  text("UOMINI", xSinistra, 616);
+  text("UOMINI", xSinistra, 621);
 
   //chiamo funzione disegno i pezzi arrotondati e i cerchi per gli incastri
   disegnaPuzzle(yPuzzleDonne);
@@ -332,8 +332,8 @@ function draw() {
     textStyle(BOLD);
     textSize(18);
     textAlign(CENTER, TOP);
-    text(fasceEta[i], xPezzo + larghezzaPezzo / 2, 263);
-    text(fasceEta[i], xPezzo + larghezzaPezzo / 2, 519);
+    text(fasceEta[i], xPezzo + larghezzaPezzo / 2, 268);
+    text(fasceEta[i], xPezzo + larghezzaPezzo / 2, 524);
 
     //percentuali delle donne sotto i puzzle
     let centroPezzo = xPezzo + larghezzaPezzo / 2;
@@ -348,8 +348,8 @@ function draw() {
     let testoMeno20Donne = meno20Donne + "%";
     let larghezzaGruppoDonne = 12 + 5 + textWidth(testoPiu20Donne) + 16 + 12 + 5 + textWidth(testoMeno20Donne);
     let xGruppoDonne = centroPezzo - larghezzaGruppoDonne / 2;
-    let yPercentualiDonne = 473.395;
-    let yCerchiDonne = 473.395;
+    let yPercentualiDonne = 478.395;
+    let yCerchiDonne = 478.395;
 
     //cerchietto pieno
     noStroke();
@@ -382,8 +382,8 @@ function draw() {
     let testoMeno20Uomini = meno20Uomini + "%";
     let larghezzaGruppoUomini = 12 + 5 + textWidth(testoPiu20Uomini) + 16 + 12 + 5 + textWidth(testoMeno20Uomini);
     let xGruppoUomini = centroPezzo - larghezzaGruppoUomini / 2;
-    let yPercentualiUomini = 729.395;
-    let yCerchiUomini = 729.395;
+    let yPercentualiUomini = 734.395;
+    let yCerchiUomini = 734.395;
 
     //cerchietto pieno
     noStroke();
