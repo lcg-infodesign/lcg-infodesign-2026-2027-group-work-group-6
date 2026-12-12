@@ -46,6 +46,16 @@ let palliniOrdinatiUomini = [];
 let palliniCasualiDonne = [];
 let palliniCasualiUomini = [];
 
+//ordine casuale di comparsa dei pallini
+let ordineComparsaDonne = [];
+let ordineComparsaUomini = [];
+let avanzamentoPallini = 0;  //serve per salvare l'avanzare dell'animazione
+
+//posizione finale di ogni pallino quando viene raggruppato
+let posizioniOrdinateDonne = [];
+let posizioniOrdinateUomini = [];
+let avanzamentoOrdina = 0;
+
 //posizione e dimensioni dei puzzle
 let larghezzaPezzo = 176.54;
 let altezzaPezzo = 175.47;
@@ -59,6 +69,9 @@ let genereHover = "";  //serve per far capire al compilatore se il mouse si trov
 
 
 async function setup() {
+
+  //genero una nuova combinazione di pezzi per il logo
+  cambiaLogo();
 
   let canvas = createCanvas(windowWidth, windowHeight);
   canvas.position(0, 45);  //voglio che il canvas inizi sotto l'header
@@ -103,6 +116,13 @@ async function setup() {
     }
   }
 
+  //creo un array con i numeri da 0 a 1399 per stabilire quando compare ogni pallino
+  let ordine = [];
+  for (let i = 0; i < 1400; i++) {
+    ordine.push(i);  //inserico i valori nell'array
+  }
+  ordine = shuffle(ordine);  //mescolo gli elementi all'interno dell'array
+
   //preparo pallini ordinati e quelli casuali
   for (let i = 0; i < 7; i++) {  //7 fasce d'età
 
@@ -113,6 +133,38 @@ async function setup() {
     //funzione che mescola casualmente gli elementi di un array
     palliniCasualiDonne[i] = shuffle(palliniOrdinatiDonne[i]);
     palliniCasualiUomini[i] = shuffle(palliniOrdinatiUomini[i]);
+
+    //assegno a ogni pezzo 100 valori dell'ordine casuale complessivo
+    ordineComparsaDonne[i] = [];
+    ordineComparsaUomini[i] = [];
+
+    //preparo le posizioni finali dei pallini
+    posizioniOrdinateDonne[i] = [];
+    posizioniOrdinateUomini[i] = [];
+
+    //ricordo da quale indice cercare il prossimo pallino di ogni tipo
+    let prossimoDonne = [0, 0, 0];
+    let prossimoUomini = [0, 0, 0];
+
+    for (let j = 0; j < 100; j++) {
+      //i indica la tessera del puzzle, mentre j indica il pallino al suo interno
+      ordineComparsaDonne[i].push(ordine[i * 100 + j]);  //moltiplico i per 100 perché ogni tessera contiene 100 pallini
+      ordineComparsaUomini[i].push(ordine[(i + 7) * 100 + j]);  //aggiungo 7 a i perché i primi 700 valori dell'array sono riferiti alle tessere donne
+
+      //cerco la posizione ordinata di un pallino dello stesso tipo
+      let tipoDonne = palliniCasualiDonne[i][j];
+      let tipoUomini = palliniCasualiUomini[i][j];
+
+      let destinazioneDonne = palliniOrdinatiDonne[i].indexOf(tipoDonne, prossimoDonne[tipoDonne]);
+      let destinazioneUomini = palliniOrdinatiUomini[i].indexOf(tipoUomini, prossimoUomini[tipoUomini]);
+
+      posizioniOrdinateDonne[i].push(destinazioneDonne);
+      posizioniOrdinateUomini[i].push(destinazioneUomini);
+
+      //la prossima ricerca parte dopo la posizione già assegnata
+      prossimoDonne[tipoDonne] = destinazioneDonne + 1;
+      prossimoUomini[tipoUomini] = destinazioneUomini + 1;
+    }
   }
 }
 
@@ -120,6 +172,16 @@ async function setup() {
 function draw() {
 
   background("#F1F1F1");
+
+  //faccio avanzare l'animazione di 20 a ogni fotogramma e con min faccio in modo che non si superino i 1500 pallini
+  avanzamentoPallini = min(1500, avanzamentoPallini + 20);
+
+  //faccio avanzare o tornare indietro il raggruppamento
+  if (ordinaAttivo) {
+    avanzamentoOrdina = min(1, avanzamentoOrdina + 0.04);
+  } else {
+    avanzamentoOrdina = max(0, avanzamentoOrdina - 0.04);
+  }
 
   //visualizzo la griglia
   stroke("#BDBDBD");
@@ -139,7 +201,7 @@ function draw() {
   //titolo
   fill("#1E1E1E");
   textStyle(BOLD);
-  textSize(40);
+  textSize(50);
   textLeading(46);  //distanza verticale tra le righe
 
   text("Chi si prende cura degli altri e per quanto tempo?", xSinistra, ySinistra);
@@ -174,7 +236,7 @@ function draw() {
 
   textAlign(LEFT, TOP);
   textStyle(NORMAL);
-  textSize(16);
+  textSize(20);
 
   //testi sotto il sottotitolo
   text("1 pallino = 1 persona su 100", 32, 130);
@@ -186,7 +248,7 @@ function draw() {
 
   //legenda
   textStyle(BOLD);
-  textSize(16);
+  textSize(20);
 
   //aiuta per 20 ore o più
   noStroke();
@@ -224,7 +286,7 @@ function draw() {
 
   fill("#444444");
   textStyle(BOLD);
-  textSize(18);
+  textSize(20);
   textAlign(LEFT, TOP);
   text("DONNE", 30, 341);
 
@@ -233,7 +295,7 @@ function draw() {
 
   fill("#444444");
   textStyle(BOLD);
-  textSize(18);
+  textSize(20);
   textAlign(LEFT, TOP);
   text("UOMINI", 30, 592);
 
@@ -250,7 +312,7 @@ function draw() {
     let tipiUomini;
 
     //salvo in variabili i pallini ordinati o casuali in base al pulsante premuto
-    if (ordinaAttivo) {
+    if (ordinaAttivo && avanzamentoOrdina === 1) {
       tipiDonne = palliniOrdinatiDonne[i];
       tipiUomini = palliniOrdinatiUomini[i];
     } else {
@@ -259,16 +321,16 @@ function draw() {
     }
 
     //chiamo funzione disegna pallini donne
-    disegnaPallini(xPezzo, yPuzzleDonne, tipiDonne, coloriEta[i]);
+    disegnaPallini(xPezzo, yPuzzleDonne, tipiDonne, coloriEta[i], ordineComparsaDonne[i], posizioniOrdinateDonne[i]);
 
     //chiamo funzione disegna pallini uomini
-    disegnaPallini(xPezzo, yPuzzleUomini, tipiUomini, coloriEta[i]);
+    disegnaPallini(xPezzo, yPuzzleUomini, tipiUomini, coloriEta[i], ordineComparsaUomini[i], posizioniOrdinateUomini[i]);
 
     //fasce d'età sopra i pezzi di puzzle
     noStroke();
     fill(coloriEta[i]);
     textStyle(BOLD);
-    textSize(12);
+    textSize(18);
     textAlign(CENTER, TOP);
     text(fasceEta[i], xPezzo + larghezzaPezzo / 2, 246.13);
     text(fasceEta[i], xPezzo + larghezzaPezzo / 2, 497.13);
@@ -278,7 +340,7 @@ function draw() {
     let meno20Donne = round(datiDonne[i][0]);  //il primo indice serve per la fasce d'età, il secondo per prendere il valore meno di 20 ore
     let piu20Donne = round(datiDonne[i][1]);
 
-    textSize(12);
+    textSize(18);
     textStyle(BOLD);
     textAlign(LEFT, TOP);
 
@@ -326,23 +388,6 @@ function draw() {
     text(meno20Uomini + "%", centroPezzo + 21, 698);
   }
 
-  //testo per selezionare una tessera del puzzle
-  push();
-
-  fill("#444444");
-  noStroke();
-  textStyle(BOLD);
-  textSize(18);
-  textAlign(LEFT, TOP);
-  let larghezzaSeleziona = textWidth("Seleziona");
-  textStyle(NORMAL);
-  let xTestoDettaglio = 1475 - textWidth(" una tessera del puzzle per esplorare i dati di dettaglio.");
-  text(" una tessera del puzzle per esplorare i dati di dettaglio.", xTestoDettaglio, 763);
-  textStyle(BOLD);
-  text("Seleziona", xTestoDettaglio - larghezzaSeleziona, 763);
-
-  pop();
-
   //controllo se il cursore si trova sopra un pezzo di puzzle
   indiceHover = -1;
   genereHover = "";
@@ -378,23 +423,31 @@ function draw() {
     let xPezzo = xPezzi + indiceHover * larghezzaPezzo;  //serve per capire su quale pezzo orizzontale sta il mouse
     let yPezzo;  //serve per capire se si indica il pezzo di puzzle delle donne o degli uomini
     let pallini;  //serve per disegnare i pallini mescolati o ordinati
+    let ordineComparsa;  //salvo l'ordine di comparsa del pezzo sotto il cursore
+    let posizioniOrdinate;
 
     if (genereHover === "femmine") {
       yPezzo = yPuzzleDonne;
-      if (ordinaAttivo) {
+      ordineComparsa = ordineComparsaDonne[indiceHover];
+      posizioniOrdinate = posizioniOrdinateDonne[indiceHover];
+
+      if (ordinaAttivo && avanzamentoOrdina === 1) {
         pallini = palliniOrdinatiDonne[indiceHover];
       } else {
         pallini = palliniCasualiDonne[indiceHover];
       }
     } else {
       yPezzo = yPuzzleUomini;
-      if (ordinaAttivo) {
+      ordineComparsa = ordineComparsaUomini[indiceHover];
+      posizioniOrdinate = posizioniOrdinateUomini[indiceHover];
+
+      if (ordinaAttivo && avanzamentoOrdina === 1) {
         pallini = palliniOrdinatiUomini[indiceHover];
       } else {
         pallini = palliniCasualiUomini[indiceHover];
       }
     }
-    disegnaPuzzleHover(xPezzo, yPezzo, indiceHover, pallini);
+    disegnaPuzzleHover(xPezzo, yPezzo, indiceHover, pallini, ordineComparsa, posizioniOrdinate);
   }
 }
 
@@ -539,7 +592,7 @@ function disegnaPuzzle(yPezzi) {
 
 
 //creo funzione per ingrandire il puzzle sotto il cursore
-function disegnaPuzzleHover(xPezzo, yPezzo, indice, pallini) {
+function disegnaPuzzleHover(xPezzo, yPezzo, indice, pallini, ordineComparsa, posizioniOrdinate) {
 
   push();
 
@@ -595,7 +648,7 @@ function disegnaPuzzleHover(xPezzo, yPezzo, indice, pallini) {
   }
 
   //disegno i pallini sopra il puzzle ingrandito
-  disegnaPallini(xPezzo, yPezzo, pallini, coloriEta[indice]);
+  disegnaPallini(xPezzo, yPezzo, pallini, coloriEta[indice], ordineComparsa, posizioniOrdinate);
 
   pop();
 }
@@ -632,7 +685,7 @@ function creaPallini(percentuali) {
 
 
 //creo funzione disegno pallini in griglia
-function disegnaPallini(xPezzo, yPezzo, pallini, coloreEta) {
+function disegnaPallini(xPezzo, yPezzo, pallini, coloreEta, ordineComparsa, posizioniOrdinate) {
 
   //dimensioni griglia
   let larghezzaGriglia = 133.58;
@@ -658,11 +711,32 @@ function disegnaPallini(xPezzo, yPezzo, pallini, coloreEta) {
 
     for (let colonna = 0; colonna < 10; colonna++) {
 
-      let indice = riga * 10 + colonna;  //trasformo sequenza di valori in una griglia
+      let indice = riga * 10 + (9 - colonna);  //trasformo sequenza di valori in una griglia
+
+      //se non è ancora il turno del pallino di venire disegnato passo al successivo
+      if (ordineComparsa[indice] >= avanzamentoPallini) continue;
+
+      //faccio comparire il pallino con un po' di dissolvenza (valori da 0 a 1)
+      drawingContext.globalAlpha = min(1, (avanzamentoPallini - ordineComparsa[indice]) / 100);
 
       //coordinate del centro di ogni pallino
       let x = xGriglia + diametroPallino / 2 + colonna * passoX;
       let y = yGriglia + diametroPallino / 2 + riga * passoY;
+
+      //durante il raggruppamento sposto ogni pallino verso la sua posizione finale
+      if (avanzamentoOrdina > 0 && avanzamentoOrdina < 1) {
+
+        let indiceFinale = posizioniOrdinate[indice];
+        let rigaFinale = floor(indiceFinale / 10);
+        let colonnaFinale = 9 - indiceFinale % 10;
+
+        let xFinale = xGriglia + diametroPallino / 2 + colonnaFinale * passoX;
+        let yFinale = yGriglia + diametroPallino / 2 + rigaFinale * passoY;
+
+        //calcolo la posizione intermedia tra quella casuale e quella ordinata
+        x = x + (xFinale - x) * avanzamentoOrdina;
+        y = y + (yFinale - y) * avanzamentoOrdina;
+      }
 
       if (pallini[indice] === 0) {
 
@@ -682,6 +756,7 @@ function disegnaPallini(xPezzo, yPezzo, pallini, coloreEta) {
       }
 
       circle(x, y, diametroPallino);
+      drawingContext.globalAlpha = 1;
     }
   }
 
@@ -698,12 +773,14 @@ function mousePressed() {
     //controllo se è stato cliccato il pulsante ordina
     if (mouseX >= xBottoni && mouseX < xBottoni + 109) {
       ordinaAttivo = true;
+      avanzamentoPallini = 1500;
       return;
     }
 
     //pulsante disordina
     if (mouseX >= xBottoni + 109 && mouseX <= xBottoni + 218) {
       ordinaAttivo = false;
+      avanzamentoPallini = 1500;
       return;
     }
   }

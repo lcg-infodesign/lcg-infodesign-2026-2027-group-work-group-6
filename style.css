@@ -112,9 +112,49 @@ nav a:hover {
 }
 
 /* logo del progetto */
-.nome-progetto img {
+.logo-puzzle {
+  position: relative;
+  display: block;  /*trasformo lo span in elemento di tipo blocco */
   width: 80px;
-  height: auto;
+  height: 42px;
+  transform: translateY(-18px) scale(1.6);
+  transform-origin: top left;
+}
+
+/* dimensioni delle due immagini */
+.logo-puzzle img {
+  position: absolute;
+  width: auto;
+  height: 39.1px;
   display: block;
-  transform: translateY(-18px);
+  top: 0;
+  transform: none;
+}
+
+/* posizione del primo pezzo */
+#logoPezzo1 {
+  left: 4.28px;
+  z-index: 2;
+}
+
+/* posizione del secondo pezzo */
+#logoPezzo2 {
+  left: 38.26px;
+  z-index: 1;
+}
+
+/* correggo dimensioni e posizione del viola perchè non ha sporgenze sup e inf quindi la sua altezza è minore*/
+.logo-puzzle img[src="assets/viola.svg"] {  
+  height: 34px;
+  top: 4.28px;
+}
+
+/* correggo posizione dell'arancio perchè ha sporgenza inferiore quindi va spostato verso il basso*/
+.logo-puzzle img[src="assets/arancio.svg"] {
+  top: 4.28px;
+}
+
+/* correggo posizione del fucsia ha sporgenza a dx e a sx quindi è più largo degli altri, quinid lo sposto verso sx */
+.logo-puzzle img[src="assets/fucsia.svg"] {
+  margin-left: -4.28px;
 }

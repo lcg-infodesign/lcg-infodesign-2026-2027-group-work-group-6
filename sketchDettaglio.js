@@ -103,6 +103,10 @@ let larghezzaLegenda = 190;
 let xInizioCerchi = 220;
 
 async function setup(){
+
+  //genero una nuova combinazione di pezzi per il logo
+  cambiaLogo();
+
   let canvas = createCanvas(windowWidth, windowHeight - altezzaHeader);
   canvas.style('display', 'block');
 

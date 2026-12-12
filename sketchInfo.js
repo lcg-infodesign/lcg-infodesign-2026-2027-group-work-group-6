@@ -4,6 +4,9 @@ let testoSecondarioInfo = "#444444";
 
 function setup() {
 
+  //genero una nuova combinazione di pezzi per il logo
+  cambiaLogo();
+
   createCanvas(windowWidth, 1510);
 
   textFont("Instrument Sans");
