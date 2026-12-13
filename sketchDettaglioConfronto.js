@@ -131,11 +131,10 @@ async function setup(){
     genereSelezionato2 = genereURL;
   }
 
-  if(!isNaN(etaURL) && etaURL >= 0 && etaURL < fasceEta.length){
-    etaSelezionata1 = etaURL;
-    etaSelezionata2 = etaURL;
-  }
-
+ if(etaURL >= 0 && etaURL < fasceEta.length){
+  etaSelezionata1 = etaURL;
+  etaSelezionata2 = etaURL;
+}
   calcolaMisure();
   creaCerchi(cerchi1, larghezzaBox[4] - paddingContenitore * 2);
   creaCerchi(cerchi2, larghezzaBox[5] - paddingContenitore * 2);
