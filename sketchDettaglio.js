@@ -87,10 +87,10 @@ let destinatari = [
   ["Fratello/sorella", "tavola_6_fratello_sorella_cognato_cognata_nipoti"],
   ["Figlio/a", "tavola_6_figlio_figlia_genero_nuora_nipoti"],
   ["Nonno/a", "tavola_6_nonno_a"],
-  ["Altro parente", "tavola_6_altro_parente"],
+  ["Parente", "tavola_6_altro_parente"],
   ["Amici", "tavola_6_amici"],
   ["Vicini", "tavola_6_vicini"],
-  ["Altra persona", "tavola_6_altra_persona"]
+  ["Altro", "tavola_6_altra_persona"]
 ];
 
 // un oggetto per ogni cerchio (posizione e raggio)
@@ -785,7 +785,15 @@ function disegnaGraficoRelazione(){
     cerchi[i].raggio = cerchi[i].raggio + (cerchi[i].raggioObiettivo - cerchi[i].raggio) * 0.1;
   }
 
-  if(millis() - tempoInizioMovimento < durataMovimento){
+  let raggiInCambiamento = false;
+
+  for(let i = 0; i < cerchi.length; i++){
+    if(abs(cerchi[i].raggio - cerchi[i].raggioObiettivo) > 0.5){
+      raggiInCambiamento = true;
+    }
+  }
+
+  if(raggiInCambiamento || millis() - tempoInizioMovimento < durataMovimento){
     aggiornaForze(larghezza);
   }
 
@@ -894,21 +902,29 @@ function disegnaEtichetteCerchi(xBox, yBox, larghezza){
     }
   }
 
-  // etichetta al passaggio del mouse
+    // etichetta al passaggio del mouse
   if(cerchioSotto != -1){
     let c = cerchi[cerchioSotto];
-    let etichetta = destinatari[cerchioSotto][0] + "  " + formattaPercentuale(c.valore);
+    let nome = destinatari[cerchioSotto][0];
+    let percentuale = formattaPercentuale(c.valore);
+    let spazioTraTesti = 8;
 
     textFont("Instrument Sans");
-    textStyle(NORMAL);
     textSize(18);
 
-    let larghezzaEtichetta = textWidth(etichetta) + 20;
+    // misuro i due testi, ognuno con il suo stile
+    textStyle(NORMAL);
+    let larghezzaNome = textWidth(nome);
+
+    textStyle(BOLD);
+    let larghezzaPercentuale = textWidth(percentuale);
+
+    let larghezzaEtichetta = larghezzaNome + spazioTraTesti + larghezzaPercentuale + 20;
     let altezzaEtichetta = 24;
 
     let x = xBox + c.x - larghezzaEtichetta / 2;
-   x = max(xBox + 8, x);
-  x = min(x, xBox + larghezza - larghezzaEtichetta - 8);
+    x = max(xBox + 8, x);
+    x = min(x, xBox + larghezza - larghezzaEtichetta - 8);
 
     let y = yBox + c.y - c.raggio - altezzaEtichetta - 6;
     y = max(y, yBox + 8);
@@ -918,7 +934,14 @@ function disegnaEtichetteCerchi(xBox, yBox, larghezza){
 
     fill("#FFFFFF");
     textAlign(LEFT, CENTER);
-    text(etichetta, x + 10, y + altezzaEtichetta / 2);
+
+    // nome in regular
+    textStyle(NORMAL);
+    text(nome, x + 10, y + altezzaEtichetta / 2);
+
+    // percentuale in bold, subito dopo il nome
+    textStyle(BOLD);
+    text(percentuale, x + 10 + larghezzaNome + spazioTraTesti, y + altezzaEtichetta / 2);
   }
 }
 
