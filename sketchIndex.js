@@ -1,9 +1,8 @@
 //posizione verticale dell'introduzione prendersi cura...
 let yIntroduzione = 827;
-//posizione e dimensione del pulsante per scendere
-let xFreccia = 756;
-let yFreccia = 785;
-let diametroFreccia = 51;
+//posizione del pulsante per saltare l'introduzione
+let xSalta = 1250;
+let ySalta = 780;
 //nomi dei sette pezzi di puzzle
 let coloriApertura = [
   "azzurro",
@@ -82,6 +81,11 @@ async function setup() {
   headerHome = select("header");
   headerHome.style("opacity", "0");
   headerHome.style("pointer-events", "none");  //impedisce all'utente di cliccare sugli elementi dell'header
+  headerHome.style("visibility", "hidden");
+
+  //nella prima schermata lascio visibili solo i due pezzi del logo
+  select("#logoPezzo1").style("visibility", "visible");
+  select("#logoPezzo2").style("visibility", "visible");
 
   let canvas = createCanvas(1512, 860);
   canvas.parent("contenitore-home");  //inserisco il canvas nell'elemento html con id contenitore-home
@@ -175,116 +179,118 @@ async function setup() {
 function draw() {
   background("#F1F1F1");
 
-  //aspetto che il setup abbia preparato gli elementi grafici
-  if (!sfondoMattonella || !sfondoBottoni || !sfondoEsplora) return;
-  let scroll = window.scrollY;
+  let scroll = window.scrollY;  //scrolly restituisce la distanza verticale di cui la pgina è stata fatta scorrere
 
-  //ANIMAZIONE INIZIALE
+  //animazione iniziale
   if (!aperturaFinita) {
-    let tempoApertura = (millis() - inizioApertura) * 0.65;
+    let tempoApertura = (millis() - inizioApertura) * 0.65;  //tempo trascorso dall'inizio dell'animazione
 
     if (tempoApertura < 4600 && scroll < 1) {
-      disegnaApertura(tempoApertura);
+      disegnaApertura(tempoApertura);  //passo alla funzione il tempo così che riesce a stabilire la fase dell'animazione che deve disegnare
       return;
     }
-
+    //dopo l'animazione la variabile diventa true
     aperturaFinita = true;
     headerHome.style("opacity", "1");
+  }
+
+  //mostro l'header a partire dalla seconda pagina
+  if (scroll < 860) {
+    headerHome.style("visibility", "hidden");
+    headerHome.style("pointer-events", "none");
+  } else {
+    headerHome.style("visibility", "visible");
     headerHome.style("pointer-events", "auto");
   }
 
-  //FLUIDITÀ DELLO SCORRIMENTO
+  //scorrimento
   let velocitaScroll = 0.15;
-
+  //scroll salva la posizione reale dello scorrimento della pagina mentre scrollAnimato è la posizione dello scorrimento che uso per rendere il tutto più fluido
+  //transizione in cui avviene il raggruppamento dei pallini
   if (scroll >= 3440 && scroll <= 4300 && scrollAnimato >= 3440 && scrollAnimato <= 4300) {
     velocitaScroll = 0.10;
   }
 
-  scrollAnimato = scrollAnimato + (scroll - scrollAnimato) * velocitaScroll;
+  //avvicino gradualmente lo scroll animato allo scroll reale con lerp https://p5js.org/reference/p5/lerp/
+  scrollAnimato = lerp(scrollAnimato, scroll, velocitaScroll);
 
+  //la distanza è minore di 1 allora faccio combiare le due variabili. uso abs per ottenere il valore assoluto https://p5js.org/reference/p5/abs/
   if (abs(scroll - scrollAnimato) < 1) scrollAnimato = scroll;
 
-  //PRIMA E SECONDA SCHERMATA
+  //schermata 1 e 2
   push();
-  translate(0, 45 - scroll);
-
+  translate(0, 45 - scroll);  //45 serve perchè devo tenere in considerazione l'header
+  //lo scroll aumenta mentre la traslazione diminuisce, così si scorre verso il basso ma gli elementi vengono spostati verso l'alto
+  
   if (scroll < 860) {
-    disegnaCopertina();
-    disegnaFreccia(xFreccia, yFreccia - 45);
+    disegnaCopertina();  //disegno titolo
+    disegnaComandiIntroduzione(xSalta, ySalta - 45);
   }
 
-  if (scroll > 0 && scroll < 1720) disegnaIntroduzione();
+  if (scroll > 0 && scroll < 1720) disegnaIntroduzione();  //disegno testo introduttivo
 
   pop();
 
-  //ANIMAZIONE AUTOMATICA DELLA MATTONELLA, DEI PALLINI E DEL TESTO
+  //animazione pezzo, pallini, testo. sequenza di tre animazioni
   if (scrollAnimato >= 2400 && inizioSequenza === -1) inizioSequenza = millis();
-  if (scrollAnimato <= 1721) inizioSequenza = -1;
+  if (scrollAnimato <= 1721) inizioSequenza = -1;  //tengo in considerazione che l'utente può tornare indietro
 
   let tempo = 0;
-  if (inizioSequenza !== -1) tempo = millis() - inizioSequenza;
+  if (inizioSequenza !== -1) tempo = millis() - inizioSequenza;  //calcolo quanto tempo è trascorso dall'inizio dell'animazione
 
-  //se l'utente prosegue velocemente completo la sequenza
-  if (scrollAnimato >= 3200 && tempo < 2600) {
-    inizioSequenza = millis() - 2600;
-    tempo = 2600;
-  }
+  //faccio susseguire le tre animazioni
+  let avanzamentoMattonella = movimentoMorbido(calcolaAvanzamento(tempo, 0, 750));  //inizia immediatamente
+  let avanzamentoPallini = calcolaAvanzamento(tempo, 850, 1000);  //i pallini compaiono dopo 850 millisecondi
+  let avanzamentoTesto = movimentoMorbido(calcolaAvanzamento(tempo, 1950, 650));  //il testo compare dopo 1950 millisecondi
 
-  //calcolo l'avanzamento delle tre animazioni e rendo morbidi gli spostamenti
-  let avanzamentoMattonella = movimentoMorbido(calcolaAvanzamento(tempo, 0, 750));
-  let avanzamentoPallini = calcolaAvanzamento(tempo, 850, 1000);
-  let avanzamentoTesto = movimentoMorbido(calcolaAvanzamento(tempo, 1950, 650));
-
-  //quando torno indietro faccio uscire nuovamente gli elementi
+  //quando si scorre indietro faccio uscire nuovamente gli elementi
   let ritorno = calcolaAvanzamento(scrollAnimato, 1720, 680);
+  //così non rimangono nella posizione finale ma tornano indietro se l'utente scorre per tornare indietro
   avanzamentoMattonella = min(avanzamentoMattonella, ritorno);
   avanzamentoPallini = min(avanzamentoPallini, ritorno);
   avanzamentoTesto = min(avanzamentoTesto, ritorno);
 
-  //ANIMAZIONI LEGATE ALLO SCROLL
+  //animazioni che dipendono dallo scroll dell'utente
   let avanzamentoLegenda = calcolaAvanzamento(scrollAnimato, 2580, 860);
   let avanzamentoOrdina = calcolaAvanzamento(scrollAnimato, 3440, 860);
   let avanzamentoInvito = calcolaAvanzamento(scrollAnimato, 4300, 860);
   let avanzamentoFinale = calcolaAvanzamento(scrollAnimato, 5160, 860);
-  let avanzamentoMovimentoPallini = calcolaAvanzamento(avanzamentoOrdina, 0.28, 0.72);
+  let avanzamentoMovimentoPallini = calcolaAvanzamento(avanzamentoOrdina, 0.28, 0.72);  //prima i pallini devono restare fermi perchè bisogna togliere prima le stanghette della legenda 
+  //dopo 0.28 i pallini li raggruppo
 
-  //COMPARSA AUTOMATICA DELLA SPIEGAZIONE
+  //comparsa automatica del testo dopo che la legenda è comparsa al 99% e controllo se l'utente torna indietro
   if (avanzamentoLegenda >= 0.99 && inizioSpiegazione === -1) inizioSpiegazione = millis();
   if (scrollAnimato <= 2581) inizioSpiegazione = -1;
 
-  let tempoSpiegazione = 0;
+  //tempospiegazione salva quanto tempo è trascorso mentre iniziospiegazione salva il momento in cui è iniziata
+  let tempoSpiegazione = 0;  
   if (inizioSpiegazione !== -1) tempoSpiegazione = millis() - inizioSpiegazione;
 
-  if (scrollAnimato >= 4000 && tempoSpiegazione < 1200) {
-    inizioSpiegazione = millis() - 1200;
-    tempoSpiegazione = 1200;
-  }
-
-  //aspetto 450 millisecondi prima di far entrare il testo
+  //faccio passare 450 millisecondi prima di far entrare il testo
   let avanzamentoSpiegazione = movimentoMorbido(calcolaAvanzamento(tempoSpiegazione, 450, 750));
   avanzamentoSpiegazione = min(avanzamentoSpiegazione, avanzamentoLegenda);
 
-  //DALLA TERZA ALL'OTTAVA SCHERMATA
+  //dalla terza schermata all'ottava 
   if (scroll > 860) {
 
     let ySequenza = max(0, 1720 - scroll);
 
-    //TERZA SCHERMATA
+    //schermata 3
     if (avanzamentoMattonella < 1) {
-      disegnaFrase(756 - 1156 * avanzamentoMattonella, ySequenza);
+      disegnaFrase(756 - 1156 * avanzamentoMattonella, ySequenza);  //calcolo lo spostamento della frase 
     }
+    //mattonella si sposta da destra a sinistra
+    let xMattonella = lerp(xMattonellaIniziale, xMattonellaFinale, avanzamentoMattonella);
+    xMattonella = xMattonella - 1512 * avanzamentoInvito;  //deve scomparire quando deve entrare il testo della schermata 7
 
-    //POSIZIONE DELLA MATTONELLA
-    let xMattonella = xMattonellaIniziale + (xMattonellaFinale - xMattonellaIniziale) * avanzamentoMattonella;
-    xMattonella = xMattonella - 1512 * avanzamentoInvito;
-
-    //QUARTA SCHERMATA: TESTO 36 PERSONE
+    //schermata 4
     if (avanzamentoTesto > 0 && avanzamentoLegenda < 1) {
+      //prima entra il testo poi quando entra la legenda se ne va
       let xTesto = 1512 - 707 * avanzamentoTesto - 1512 * avanzamentoLegenda;
-      disegnaTestoDati(xTesto, ySequenza, 1 - avanzamentoLegenda);
+      disegnaTestoDati(xTesto, ySequenza, 1 - avanzamentoLegenda);  //il terzo parametro riguarda l'opacità del testo che diventa sempre minore
     }
 
-    //QUINTA SCHERMATA: SPIEGAZIONE DELLA VISUALIZZAZIONE
+    //schermata 5
     if (avanzamentoSpiegazione > 0 && avanzamentoOrdina < 1) {
       let xSpiegazione = 1512 - 678 * avanzamentoSpiegazione - 1512 * avanzamentoOrdina;
       let opacitaSpiegazione = avanzamentoSpiegazione * (1 - avanzamentoOrdina);
@@ -295,7 +301,7 @@ function draw() {
       );
     }
 
-    //SESTA SCHERMATA: SPIEGAZIONE DEL RAGGRUPPAMENTO
+    //schermata 6
     if (avanzamentoOrdina > 0 && avanzamentoInvito < 1) {
       let xRaggruppamento = 1512 - 678 * avanzamentoOrdina - 1512 * avanzamentoInvito;
       let opacitaRaggruppamento = avanzamentoOrdina * (1 - avanzamentoInvito);
@@ -311,13 +317,13 @@ function draw() {
       disegnaMattonellaHome(xMattonella, ySequenza + 51.915, avanzamentoPallini, avanzamentoMovimentoPallini, 1);
     }
 
-    //faccio scomparire la legenda prima di raggruppare i pallini
+    //scompare la legenda prima di raggruppare i pallini
     if (avanzamentoLegenda > 0 && avanzamentoOrdina < 0.28) {
       let opacitaLegenda = avanzamentoLegenda * (1 - avanzamentoOrdina / 0.28);
       disegnaLegendaHome(xMattonella, ySequenza, opacitaLegenda, avanzamentoLegenda);
     }
 
-    //SETTIMA SCHERMATA: INVITO A RAGGRUPPARE I PALLINI
+    //schermata 7
     if (avanzamentoInvito > 0 && avanzamentoFinale < 1) {
       push();
       translate(0, -860 * avanzamentoFinale);
@@ -325,7 +331,7 @@ function draw() {
       pop();
     }
 
-    //OTTAVA SCHERMATA: VISUALIZZAZIONE INTERATTIVA
+    //schermata 8
     if (avanzamentoFinale > 0) {
 
       if (ordinaHome) {
@@ -333,62 +339,62 @@ function draw() {
       } else {
         avanzamentoOrdinaFinale = max(0, avanzamentoOrdinaFinale - 0.04);
       }
-
+      //avanzamentofinale aumenta e spostamento 860 diminuinisce perchè deve salire dal basso
       disegnaSchermataFinale(860 * (1 - avanzamentoFinale));
     }
   }
 
-  //CONTROLLO IL CURSORE
-  let sopraFreccia = dist(mouseX, mouseY, xFreccia, yFreccia) <= diametroFreccia / 2;
-  let schermataFreccia = scroll < 1 || abs(scrollAnimato - 5160) < 2;
+  //cursore
+  let sopraSalta = scroll < 860 && mouseSulBottone(xSalta, ySalta - scroll, 218, 48);
+  //il cursore si trova sul bottone raggruppa/distrbuisci o su quello esplora i dati
   let sopraBottoni = mouseSulBottone(xBottoni, yBottoni, 218, 48) || mouseSulBottone(xEsplora, yEsplora, 230, 60);
 
-  if ((schermataFreccia && sopraFreccia) || (scrollAnimato >= 6019 && sopraBottoni)) {
+  if (sopraSalta || (scrollAnimato >= 6019 && sopraBottoni)) {
     cursor(HAND);
   } else {
     cursor(ARROW);
   }
 }
 
-
-//ANIMAZIONE INIZIALE DELLA HOME
+//animazione iniziale home
 function disegnaApertura(tempo) {
 
-  //PRIMA FASE: INGRESSO DEI SETTE PEZZI
+  //entrano i sette pezzi
   if (tempo < 1650) {
 
     for (let i = 0; i < pezziApertura.length; i++) {
-      let ritardo = (6 - i) * 100;
+      let ritardo = (6 - i) * 100;  //i pezzi entrano uno alla volta
       let avanzamento = movimentoMorbido(calcolaAvanzamento(tempo, ritardo, 850));
-      let xFinale = 156 + i * 200;
-      let x = -150 + (xFinale + 150) * avanzamento;
+      let xFinale = 156 + i * 200;  //il pezzo uno si trova a 156 px, i pezzi sono distanziati di 200px
+      let x = lerp(-150, xFinale, avanzamento);  //entrano gradualmente
 
-      //simulo la camminata attraverso piccoli salti e rotazioni
+      //camminano. con sin riesco a ricreare un'oscillazione e poi moltiplico per (1 - avanzamento) perchè voglio ridurne l'altezza
       let oscillazione = sin(avanzamento * PI * 4) * (1 - avanzamento);
-
+      //430 è il centro del canvas, sottraendo il valore moltiplicato per 38, faccio spostare il pezzo verso l'alto. con oscilazzione si ruota
       disegnaPezzoApertura(i, x, 430 - abs(oscillazione) * 38, 125, oscillazione * 0.18, 1);
     }
   }
 
-  //SECONDA FASE: INGRANDIMENTO E UNIONE DEI DUE PEZZI
+  //si ingrandiscono due pezzi
   else if (tempo < 3500) {
 
     let scomparsa = calcolaAvanzamento(tempo, 1650, 450);
     let unione = movimentoMorbido(calcolaAvanzamento(tempo, 1650, 1050));
 
-    //faccio scomparire i cinque pezzi non scelti
+    //cinque pezzi scompaiono
     if (scomparsa < 1) {
       for (let i = 0; i < pezziApertura.length; i++) {
         if (i !== indicePrimoLogo && i !== indiceSecondoLogo) {
-          disegnaPezzoApertura(i, 156 + i * 200, 430, 125, 0, 1 - scomparsa);
+          disegnaPezzoApertura(i, 156 + i * 200, 430, 125, 0, 1 - scomparsa);  //1 - scomparsa diventano sempre più trasparenti
         }
       }
     }
 
-    let dimensione = 125 + 95 * unione;
-    let opacita = 1 - calcolaAvanzamento(tempo, 3050, 450);
+    let dimensione = 125 + 95 * unione;  //salva di quando li voglio ingrandire
+    let opacita = 1 - calcolaAvanzamento(tempo, 3050, 450);  //devono poi scomparire
 
-    //stabilisco l'ordine in cui disegnare i due pezzi
+    //ordine in cui disegnare i due pezzi
+    //creo array con indice dei due pezzi
     let ordineLogo = [indiceSecondoLogo, indicePrimoLogo];
     let secondo = coloriApertura[indiceSecondoLogo];
 
@@ -403,12 +409,12 @@ function disegnaApertura(tempo) {
 
       if (indice === indicePrimoLogo) xFinale = 646;
 
-      let x = xIniziale + (xFinale - xIniziale) * unione;
+      let x = lerp(xIniziale, xFinale, unione);
       disegnaPezzoApertura(indice, x, 430, dimensione, 0, opacita);
     }
   }
 
-  //TERZA FASE: COMPARSA DELL'HEADER E DEL TITOLO
+  //compare il titolo
   else {
     headerHome.style("opacity", calcolaAvanzamento(tempo, 3500, 400));
 
@@ -416,23 +422,21 @@ function disegnaApertura(tempo) {
     drawingContext.globalAlpha = calcolaAvanzamento(tempo, 3900, 700);
     translate(0, 45);
     disegnaCopertina();
-    disegnaFreccia(xFreccia, yFreccia - 45);
+    disegnaComandiIntroduzione(xSalta, ySalta - 45);
     pop();
   }
 }
 
-
-//DISEGNO UN PEZZO DELL'ANIMAZIONE INIZIALE
+//funzione che disegna pezzi dell'animazione iniziale
 function disegnaPezzoApertura(indice, x, y, dimensione, angolo, opacita) {
   push();
   translate(x, y);
   rotate(angolo);
   drawingContext.globalAlpha = opacita;
-
+  //recupero negli array l'svg che mi serve e il colore (quest'ultimo serve per capire gli incastri)
   let pezzo = pezziApertura[indice];
   let colore = coloriApertura[indice];
-
-  //adatto le coordinate in base agli incastri
+  //adatto le coordinate in base agli incastri di ciascun pezzo perchè questi fanno modificare la dimensione del pezzo
   let altezza = dimensione * 1.125;
   let xImmagine = -dimensione / 2;
   let yImmagine = -dimensione * 0.625;
@@ -441,33 +445,35 @@ function disegnaPezzoApertura(indice, x, y, dimensione, angolo, opacita) {
   if (colore === "viola") altezza = dimensione;
   if (colore === "fucsia") xImmagine = -dimensione * 0.625;
 
-  //mantengo le proporzioni originali dell'immagine
+  //calcolo la nuova larghezza mantenendo le proporzioni originali dell'immagine
   let larghezza = pezzo.width * altezza / pezzo.height;
 
   image(pezzo, xImmagine, yImmagine, larghezza, altezza);
   pop();
 }
 
-
-//CALCOLO L'AVANZAMENTO DELLE ANIMAZIONI
+//funzione con cui calcolo di quanto è avanzata l'animazione
 function calcolaAvanzamento(valore, inizio, durata) {
-  return min(1, max(0, (valore - inizio) / durata));
+  let avanzamento = (valore - inizio) / durata;
+
+  if (avanzamento < 0) avanzamento = 0;
+  if (avanzamento > 1) avanzamento = 1;
+  return avanzamento;
 }
 
-
-//RENDO PIÙ MORBIDO IL MOVIMENTO
-function movimentoMorbido(a) {
-  return a * a * (3 - 2 * a);
+//serve per rendere il movimento più fluido
+function movimentoMorbido(a) {  //a indica l'avanzamento di un'animazione
+  return a * a * (3 - 2 * a);  //uso la formula a^2(3-2a) conosciuta come smoothstep in cui si modificano i valori intermedi mentre restano invariati il punto iniziale e quello finale
 }
 
-
-//CREO UN RIQUADRO CON LE DUE OMBRE
+//creo riquadro bianco con ombre
 function creaRiquadro(larghezza, altezza, raggio, blurBianco, distanzaBianco, blurGrigio, distanzaGrigio) {
 
-  //creo una superficie grafica separata dal canvas principale
-  let grafica = createGraphics(ceil(larghezza + bordoOmbre * 2), ceil(altezza + bordoOmbre * 2));
+  //creo un canvas separato da quello principale
+  //agiungo bordoombre * 2 perchè le ombre si estendono oltre la siperficie disegnata
+  let grafica = createGraphics(ceil(larghezza + bordoOmbre * 2), ceil(altezza + bordoOmbre * 2));  //ceil arrotonda all'intero superiore
 
-  grafica.pixelDensity(1);
+  grafica.pixelDensity(1);  //riduco il numero di pixel in modo da rendere l'elaborazone meno pesante
   grafica.noStroke();
   grafica.fill("#F1F1F1");
 
@@ -476,7 +482,6 @@ function creaRiquadro(larghezza, altezza, raggio, blurBianco, distanzaBianco, bl
   grafica.drawingContext.shadowBlur = blurBianco;
   grafica.drawingContext.shadowOffsetX = -distanzaBianco;
   grafica.drawingContext.shadowOffsetY = -distanzaBianco;
-
   grafica.rect(bordoOmbre, bordoOmbre, larghezza, altezza, raggio);
 
   //ombra inferiore grigia
@@ -484,10 +489,9 @@ function creaRiquadro(larghezza, altezza, raggio, blurBianco, distanzaBianco, bl
   grafica.drawingContext.shadowBlur = blurGrigio;
   grafica.drawingContext.shadowOffsetX = distanzaGrigio;
   grafica.drawingContext.shadowOffsetY = distanzaGrigio;
-
   grafica.rect(bordoOmbre, bordoOmbre, larghezza, altezza, raggio);
 
-  //tolgo le ombre
+  //infine tolgo le ombre per gli elementi che disegno dopo
   grafica.drawingContext.shadowBlur = 0;
   grafica.drawingContext.shadowOffsetX = 0;
   grafica.drawingContext.shadowOffsetY = 0;
@@ -495,8 +499,7 @@ function creaRiquadro(larghezza, altezza, raggio, blurBianco, distanzaBianco, bl
   return grafica;
 }
 
-
-//PRIMA SCHERMATA: IL LAVORO FANTASMA
+//scharmata 1
 function disegnaCopertina() {
   push();
   noStroke();
@@ -504,41 +507,48 @@ function disegnaCopertina() {
   textStyle(BOLD);
   textSize(260);
   textLeading(210);
-  textAlign(LEFT, TOP);
-  text("IL LAVORO\nFANTASMA", 44, 189);
+  textAlign(LEFT, CENTER);
+  text("IL LAVORO\nFANTASMA", 44, 370);
   pop();
 }
 
-
-//PULSANTE PER SCENDERE
-function disegnaFreccia(x, y) {
+//scritta scorri per esplorare e link a overview
+function disegnaComandiIntroduzione(x, y) {
   push();
 
-  drawingContext.shadowColor = "#AEAEC0";
-  drawingContext.shadowBlur = 16.7;
-  drawingContext.shadowOffsetX = 4;
-  drawingContext.shadowOffsetY = 4;
-
   noStroke();
-  fill("#F1F1F1");
-  circle(x, y, diametroFreccia);
+  fill("#444444");
+  textStyle(NORMAL);
+  textSize(18);
+  textAlign(CENTER, CENTER);
+  text("Scorri per esplorare", 756, y + 24);
 
-  //tolgo l'ombra prima di disegnare la freccia
-  drawingContext.shadowBlur = 0;
-  drawingContext.shadowOffsetX = 0;
-  drawingContext.shadowOffsetY = 0;
+  //controllo se il cursore si trova sopra il link
+  let sopraLink = mouseSulBottone(xSalta, ySalta - window.scrollY, 218, 48);
 
-  stroke("#1E1E1E");
-  strokeWeight(2.5);
-  strokeCap(ROUND);
+  textAlign(RIGHT, CENTER);
+  if (sopraLink) { 
+    //stato hover
+    text("Vai ai dati", x + 194, y + 24);
 
-  line(x - 5.665, y - 2.835, x, y + 2.835);
-  line(x, y + 2.835, x + 5.665, y - 2.835);
+    //sottolineatura del testo
+    stroke("#444444");
+    strokeWeight(1);
+    line(x + 194 - textWidth("Vai ai dati"), y + 35, x + 194, y + 35);
+    //disegno della freccina verso destra
+    strokeWeight(1.2);
+    strokeCap(ROUND);  //arrotondo le sue estremità
+    line(x + 202, y + 20, x + 206, y + 24);
+    line(x + 206, y + 24, x + 202, y + 28);
+
+  } else {
+    //stato default
+    text("Già stato qui?", x + 206, y + 24);
+  }
   pop();
 }
 
-
-//SECONDA SCHERMATA
+//schermata 2
 function disegnaIntroduzione() {
   push();
   noStroke();
@@ -547,12 +557,11 @@ function disegnaIntroduzione() {
   textSize(260);
   textLeading(210);
   textAlign(LEFT, BASELINE);
-  text("Prendersi\ncura degli\naltri è un\nlavoro.", 44, yIntroduzione + 190);
+  text("Prendersi\ncura degli\naltri è un\nlavoro", 44, yIntroduzione + 190);
   pop();
 }
 
-
-//TERZA SCHERMATA
+//schermata 3
 function disegnaFrase(xFrase, ySequenza) {
   push();
   noStroke();
@@ -561,12 +570,12 @@ function disegnaFrase(xFrase, ySequenza) {
   textSize(40);
   textLeading(48);
   textAlign(CENTER, CENTER);
-  text("Anche quando non\nviene riconosciuto.", xFrase, ySequenza + 430);
+  text("Anche quando\nnon viene riconosciuto", xFrase, ySequenza + 430);
   pop();
 }
 
-
-//MATTONELLA E PALLINI
+//mattonella e pallini
+//avanzamentopallini controlla la loro visibilità mentre avanzamentoordina controlla la loro posizione
 function disegnaMattonellaHome(xMattonella, yMattonella, avanzamentoPallini, avanzamentoOrdina, scalaMattonella) {
 
   push();
@@ -576,49 +585,53 @@ function disegnaMattonellaHome(xMattonella, yMattonella, avanzamentoPallini, ava
   image(sfondoMattonella, -bordoOmbre, -bordoOmbre);
   noStroke();
 
-  //disegno il corpo del pezzo e l'incastro laterale
+  //disegno il pezzo e l'incastro laterale
   fill("#C4C6C7");
   rect(57.67, 88.64, 592.76, 580.89, 62);
   circle(650.43, 249.15, 107.91);
 
-  //calcolo una sola volta l'origine dei centri dei pallini
+  //calcolo l'origine dei centri dei pallini
   let xCentro = xGrigliaHome + diametroPallino / 2;
   let yCentro = yGrigliaHome + diametroPallino / 2;
-  let comparsa = avanzamentoPallini * 120;
+  let comparsa = avanzamentoPallini * 120;  //ho solo 100 pallini ma aumento il numero così che anche gli ultimi diventano visibili
 
   for (let i = 0; i < 100; i++) {
-
     //se non è ancora il suo turno passo al pallino successivo
     if (ordineComparsaHome[i] >= comparsa) continue;
-
+    //creo griglia 10x10 in cui verranno posizionati i pallini
     let x = xCentro + (i % 10) * passoXHome;
     let y = yCentro + floor(i / 10) * passoYHome;
 
-    //RAGGRUPPAMENTO DEI PALLINI
+    //raggruppo pallini
     if (avanzamentoOrdina > 0) {
-
       let indiceFinale = posizioniOrdinateHome[i];
       let xFinale = xCentro + (9 - indiceFinale % 10) * passoXHome;
       let yFinale = yCentro + floor(indiceFinale / 10) * passoYHome;
-
-      x = x + (xFinale - x) * avanzamentoOrdina;
-      y = y + (yFinale - y) * avanzamentoOrdina;
+      //i pallini si spostano gradualmente dalla posizione in cui si trovano a quella finale della composizione ordinata
+      x = lerp(x, xFinale, avanzamentoOrdina);
+      y = lerp(y, yFinale, avanzamentoOrdina);
     }
 
     //faccio comparire il pallino con una dissolvenza
-    drawingContext.globalAlpha = min(1, (comparsa - ordineComparsaHome[i]) / 20);
+    let opacita = (comparsa - ordineComparsaHome[i]) / 20;  //divido per 20 perchè voglio che l'opacità passi da 0 a 1 nell'arco di 20 unità dell'animazione
 
-    if (palliniCasualiHome[i] === 0) fill("#F6F6F6");
-    else fill("#444444");
+    if (opacita > 1) opacita = 1;  //l'opacità non deve superare 1
+
+    drawingContext.globalAlpha = opacita;  //applico l'opacità al pallino
+
+    if (palliniCasualiHome[i] === 0) {
+      fill("#F6F6F6");
+    } 
+    else {
+      fill("#444444");
+    }
 
     circle(x, y, diametroPallino);
   }
-
   pop();
 }
 
-
-//TESTO ACCANTO ALLA MATTONELLA
+//testo vicino alla mattonella
 function disegnaTestoDati(xTesto, ySequenza, opacita) {
   push();
   drawingContext.globalAlpha = opacita;
@@ -630,42 +643,43 @@ function disegnaTestoDati(xTesto, ySequenza, opacita) {
   fill("#1E1E1E");
   textStyle(BOLD);
   textAlign(LEFT, BASELINE);
-
   textSize(260);
   textLeading(210);
   text(numeroAiutano, 0, 0);
 
-  let larghezzaNumero = textWidth("" + numeroAiutano);
-
+  let larghezzaNumero = textWidth("" + numeroAiutano);  //mi serve calcolare lo spazio che occupa orizzontalmente la stringa 36
+  //posiziono la parola persone subito dopo il numero 36
   textSize(200);
   text("persone", larghezzaNumero + 48, 0);
 
   textSize(100);
   textLeading(90);
-  text("su 100 prestano aiuto\ngratuito a qualcuno con\ncui non convivono.", 0, 120);
+  text("su 100 prestano aiuto\ngratuito a qualcuno con\ncui non convivono", 0, 120);
 
   pop();
 }
 
-
-//SCELGO I DUE PALLINI DA COLLEGARE ALLA LEGENDA
+//due pallini con la relativa legenda
 function scegliPalliniLegenda() {
 
   //parto dalle colonne più a destra della griglia
   for (let colonna = 9; colonna >= 0; colonna--) {
-
-    for (let riga = 0; riga < 9; riga++) {
-
+    //cerco pallino scuro
+    for (let riga = 0; riga < 9; riga++) {  //scrivo riga<9 e non di 10 perchè serve una riga sotto in trovare il chiaro
+      //conosco quindi riga e colonna del pallino. trovo poi indice del pallino
       let indice = riga * 10 + colonna;
 
       if (palliniCasualiHome[indice] !== 1) continue;
 
       //cerco un pallino chiaro nella stessa colonna ma più in basso
-      for (let rigaChiara = max(riga + 1, 3); rigaChiara < 10; rigaChiara++) {
-
+      let rigaIniziale = riga + 1;
+      if (rigaIniziale < 3) rigaIniziale = 3;
+      for (let rigaChiara = rigaIniziale; rigaChiara < 10; rigaChiara++) {
+        //come sopra calcolo l'indice del pallino
         let indiceChiaro = rigaChiara * 10 + colonna;
 
         if (palliniCasualiHome[indiceChiaro] === 0) {
+          //salvo gli indici dei due pallini
           indiceLegendaScuro = indice;
           indiceLegendaChiaro = indiceChiaro;
           return;
@@ -673,14 +687,13 @@ function scegliPalliniLegenda() {
       }
     }
   }
-
-  //se non trovo due pallini adatti nella stessa colonna
+  //se non trovo due pallini che mi servono nella stessa colonna 
+  //con indexof li trovo cercando nell'array 
   indiceLegendaScuro = palliniCasualiHome.indexOf(1);
   indiceLegendaChiaro = palliniCasualiHome.indexOf(0);
 }
 
-
-//QUINTA SCHERMATA: LEGENDA
+//schermata 5
 function disegnaLegendaHome(xMattonella, ySequenza, opacita, avanzamentoLegenda) {
   push();
 
@@ -689,12 +702,11 @@ function disegnaLegendaHome(xMattonella, ySequenza, opacita, avanzamentoLegenda)
   noStroke();
   fill("#1E1E1E");
   textStyle(NORMAL);
-  textSize(28.29);
+  textSize(28);
   textAlign(CENTER, CENTER);
-
   text("1 pallino → 1 persona su 100", xMattonella + 359.5, ySequenza + 96);
-
-  let xLegenda = xMattonella + 790 + 100 * (1 - avanzamentoLegenda);
+  //calcolo la posizione orizzontale della legenda
+  let xLegenda = xMattonella + 790 + 100 * (1 - avanzamentoLegenda);  //100 * (1 - avanzamentoLegenda) mi serve per far entrare la legenda da destra
 
   disegnaVoceLegenda(indiceLegendaScuro, "Presta aiuto", xMattonella, ySequenza, xLegenda, ySequenza + 116);
   disegnaVoceLegenda(indiceLegendaChiaro, "Non presta aiuto", xMattonella, ySequenza, xLegenda, ySequenza + 258);
@@ -702,11 +714,10 @@ function disegnaLegendaHome(xMattonella, ySequenza, opacita, avanzamentoLegenda)
   pop();
 }
 
-
-//DISEGNO UNA VOCE DELLA LEGENDA
+//disegno linea che collega pallino alla sua legenda
 function disegnaVoceLegenda(indice, scritta, xMattonella, ySequenza, xLegenda, yLegenda) {
 
-  if (indice === -1) return;
+  if (indice === -1) return;  //controllo che siano stati trovati i pallini
 
   //calcolo le coordinate del centro del pallino
   let xPallino = xMattonella + xGrigliaHome + diametroPallino / 2 + (indice % 10) * passoXHome;
@@ -715,18 +726,17 @@ function disegnaVoceLegenda(indice, scritta, xMattonella, ySequenza, xLegenda, y
   stroke("#1E1E1E");
   strokeWeight(3);
   strokeCap(ROUND);
-
+  //disegno i due segmenti
   line(xPallino, yPallino, xMattonella + 620, yLegenda);
   line(xMattonella + 620, yLegenda, xLegenda - 6, yLegenda);
-
+  //disegno relativa legenda
   noStroke();
   fill("#1E1E1E");
   textAlign(LEFT, CENTER);
   text(scritta, xLegenda, yLegenda);
 }
 
-
-//SPIEGAZIONI ACCANTO ALLA MATTONELLA
+//testo in basso a fianco alla mattonella 
 function disegnaSpiegazioneHome(scritta, xTesto, ySequenza, numeroRighe, opacita) {
   push();
 
@@ -739,17 +749,19 @@ function disegnaSpiegazioneHome(scritta, xTesto, ySequenza, numeroRighe, opacita
   textLeading(48);
   textAlign(LEFT, BASELINE);
 
-  //allineo l'ultima riga al bordo inferiore del puzzle
-  let yFinePuzzle = ySequenza + 51.915 + 88.64 + 580.89;
-  let yTesto = yFinePuzzle - (numeroRighe - 1) * 48;
+  //allineo l'ultima riga del testo al bordo inferiore del puzzle
+  let yFinePuzzle = ySequenza + 721.445;
+  //calcolo la distanza tra la prima e l'ultima riga
+  let distanzaRighe = (numeroRighe - 1) * 48;
+  //calcolo la posizione da cui iniziare a disegnare il testo
+  let yTesto = yFinePuzzle - distanzaRighe;
 
   text(scritta, xTesto, yTesto);
 
   pop();
 }
 
-
-//SETTIMA SCHERMATA: INVITO A RAGGRUPPARE
+//schermata 7
 function disegnaInvitoHome(xInvito) {
   push();
 
@@ -760,15 +772,12 @@ function disegnaInvitoHome(xInvito) {
   textLeading(48);
   textAlign(CENTER, CENTER);
 
-  text("Raggruppa i pallini per\nscoprire quanto è diffuso\nl’aiuto informale.", xInvito, 430);
-
-  disegnaFreccia(xInvito, yFreccia);
+  text("Raggruppa i pallini per\nscoprire quanto è diffuso\nl’aiuto informale", xInvito, 430);
 
   pop();
 }
 
-
-//OTTAVA SCHERMATA: VISUALIZZAZIONE INTERATTIVA
+//schermata 8
 function disegnaSchermataFinale(spostamentoFinale) {
   push();
 
@@ -781,8 +790,7 @@ function disegnaSchermataFinale(spostamentoFinale) {
   pop();
 }
 
-
-//PULSANTI RAGGRUPPA E DISTRIBUISCI
+//pulsante raggruppa distribuisci
 function disegnaBottoniHome() {
   push();
 
@@ -793,7 +801,7 @@ function disegnaBottoniHome() {
   textSize(12);
   textAlign(CENTER, CENTER);
 
-  //stabilisco la posizione del rettangolo nero e i colori delle scritte
+  //stabilisco la posizione dei colori delle scritte e del riquadro nero 
   let xSelezionato = xBottoni + 116;
   let larghezzaSelezionato = 97;
   let coloreRaggruppa = "#1E1E1E";
@@ -818,8 +826,7 @@ function disegnaBottoniHome() {
   pop();
 }
 
-
-//PULSANTE ESPLORA I DATI
+//pulsante esplora i dati
 function disegnaEsplora() {
   push();
 
@@ -836,35 +843,30 @@ function disegnaEsplora() {
   stroke("#1E1E1E");
   strokeWeight(2.5);
   strokeCap(ROUND);
-
+  //segmenti freccina 
   line(xEsplora + 190, yEsplora + 24, xEsplora + 196, yEsplora + 30);
   line(xEsplora + 196, yEsplora + 30, xEsplora + 190, yEsplora + 36);
 
   pop();
 }
 
-
-//CONTROLLO SE IL MOUSE SI TROVA SOPRA UN BOTTONE
+//controllo se il mouse si trova su un bottone
 function mouseSulBottone(x, y, larghezza, altezza) {
-  return mouseX >= x && mouseX <= x + larghezza && mouseY >= y && mouseY <= y + altezza;
+
+  let dentroX = mouseX >= x && mouseX <= x + larghezza;
+  let dentroY = mouseY >= y && mouseY <= y + altezza;
+
+  return dentroX && dentroY;
 }
 
-
-//INTERAZIONI CON I PULSANTI
+//l'utente preme il pulsante
 function mousePressed() {
 
   if (!aperturaFinita) return;
 
-  //controllo se è stata cliccata una delle frecce
-  let sopraFreccia = dist(mouseX, mouseY, xFreccia, yFreccia) <= diametroFreccia / 2;
-
-  if (sopraFreccia && window.scrollY < 1) {
-    window.scrollTo(0, 860);
-    return;
-  }
-
-  if (sopraFreccia && abs(scrollAnimato - 5160) < 2) {
-    window.scrollTo(0, 6020);
+  //controllo se è stato cliccato il link ai dati nella prima pagina
+  if (window.scrollY < 860 && mouseSulBottone(xSalta, ySalta - window.scrollY, 218, 48)) {
+    window.location.href = "overview.html";
     return;
   }
 
@@ -878,22 +880,5 @@ function mousePressed() {
     } else if (mouseSulBottone(xEsplora, yEsplora, 230, 60)) {
       window.location.href = "overview.html";
     }
-  }
-}
-
-
-//INTERAZIONE CON LE FRECCE DELLA TASTIERA
-function keyPressed() {
-
-  let schermata = round(window.scrollY / 860);
-
-  if (key === "ArrowDown") {
-    window.scrollTo(0, min(7, schermata + 1) * 860);
-    return false;
-  }
-
-  if (key === "ArrowUp") {
-    window.scrollTo(0, max(0, schermata - 1) * 860);
-    return false;
   }
 }
