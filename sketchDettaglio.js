@@ -1,11 +1,12 @@
-let margine = 24;
+let margine = 18;
 let altezzaHeader = 0;
 let scostamentoVerticale = 70;
 
-let xSecondaSezione = margine + 280;
-let ySezioni = 145 + scostamentoVerticale;
-let ySelettori = 199 + scostamentoVerticale;
-let yContenitore = 255 + scostamentoVerticale;
+let xSecondaSezione = margine + 310;
+let ySezioni = 130 + scostamentoVerticale;
+let ySelettori = 200 + scostamentoVerticale;
+let yContenitore = 265 + scostamentoVerticale;
+
 
 let altezzaSelettore = 38;
 let generi = ["DONNA", "UOMO", "TOTALE"];
@@ -25,8 +26,8 @@ let coloriEtaChiari = [
 ];
 
 let etaSelezionata = 3;
-let larghezzaGenere = 270;
-let larghezzaEta = 455;
+let larghezzaGenere = 280;
+let larghezzaEta = 470;
 
 let paddingContenitore;
 let gapBox;
@@ -146,25 +147,20 @@ function draw(){
   textLeading(40);
   textAlign(LEFT, TOP);
   text("A chi viene prestato aiuto, attraverso quali attività e a quali persone?", margine, 15 + scostamentoVerticale);
+
   // sottotitolo
   fill('#3A3A3A');
-  textStyle(ITALIC);
-  textSize(22);
-  text("Esplora la fascia d'età e il genere selezionato.", margine, 103 + scostamentoVerticale);
+  textStyle(NORMAL);
+  textSize(28);
+  text("Esplora la fascia d'età e il genere selezionato.", margine, 65 + scostamentoVerticale);
 
   // etichette delle sezioni
   fill('#404040');
   textStyle(BOLD);
-  textSize(12);
+  textSize(20);
   textAlign(LEFT, TOP);
-  text("01 | PANORAMICA", margine, ySezioni);
-  text("02 | FOCUS / AIUTI A PERSONE NON COABITANTI", xSecondaSezione, ySezioni);
-
-  // descrizioni sotto le etichette
-  textStyle(ITALIC);
-  textSize(10);
-  text("Destinatari dell'aiuto", margine, ySezioni + 16);
-  text("Tipologia di aiuto e relazione con i destinatari dell'aiuto", xSecondaSezione, ySezioni + 16);
+  text("01 | DESTINATARI DELL'AIUTO", margine, ySezioni);
+  text("02 | AIUTI A PERSONE NON COABITANTI", xSecondaSezione, ySezioni);
 
   disegnaSelettoreGenere();
   disegnaSelettoreEta();
@@ -179,50 +175,72 @@ function disegnaContenitore(x, y, larghezza, altezza, raggio){
   drawingContext.shadowBlur = 16;
   drawingContext.shadowColor = '#AEAEC0';
 
-  fill('#F1F1F1');
+  fill("#FFFFFF");
   noStroke();
   rect(x, y, larghezza, altezza, raggio);
 
   drawingContext.shadowColor = 'transparent';
 }
+// Contenitore dei bottoni, con le stesse ombre dell'overview
+function disegnaContenitoreControlli(x, y, larghezza, altezza){
+
+  push();
+  noStroke();
+  fill("#F1F1F1");
+
+  // ombra superiore
+  drawingContext.shadowColor = "#FFFFFF";
+  drawingContext.shadowBlur = 30;
+  drawingContext.shadowOffsetX = -10;
+  drawingContext.shadowOffsetY = -10;
+
+  rect(x, y, larghezza, altezza, 30);
+
+  // ombra inferiore
+  drawingContext.shadowColor = "#AEAEC0";
+  drawingContext.shadowBlur = 16.7;
+  drawingContext.shadowOffsetX = 4;
+  drawingContext.shadowOffsetY = 4;
+
+  rect(x, y, larghezza, altezza, 30);
+
+  // disattivo le ombre
+  drawingContext.shadowColor = "transparent";
+  drawingContext.shadowBlur = 0;
+  drawingContext.shadowOffsetX = 0;
+  drawingContext.shadowOffsetY = 0;
+
+  pop();
+}
 
 // bottoni genere
 function disegnaSelettoreGenere(){
-  disegnaContenitore(margine, ySelettori, larghezzaGenere, altezzaSelettore, altezzaSelettore / 2);
-
-  let larghezzaPillola = larghezzaGenere / generi.length;
-
-  for(let i = 0; i < generi.length; i++){
-    let x = margine + i * larghezzaPillola;
-
-    if(genereSelezionato == generi[i]){
-      fill('#1E1E1E');
-      rect(x, ySelettori, larghezzaPillola, altezzaSelettore, altezzaSelettore / 2);
-      fill('#FFFFFF');
-      textStyle(BOLD);
-    }else{
-      fill('#1E1E1E');
-      textStyle(NORMAL);
-    }
-
-    textSize(12);
-    textAlign(CENTER, CENTER);
-    text(generi[i], x + larghezzaPillola / 2, ySelettori + altezzaSelettore / 2);
-  }
+  disegnaSelettore(margine, larghezzaGenere, generi, genereSelezionato, coloriEta, false);
 }
 
 // bottoni età
 function disegnaSelettoreEta(){
-  disegnaContenitore(xSecondaSezione, ySelettori, larghezzaEta, altezzaSelettore, altezzaSelettore / 2);
+  disegnaSelettore(xSecondaSezione, larghezzaEta, fasceEta, etaSelezionata, coloriEta, true);
+}
 
-  let larghezzaPillola = larghezzaEta / fasceEta.length;
+// Disegna entrambi i selettori usando la stessa struttura.
+function disegnaSelettore(xInizio, larghezza, opzioni, selezione, colori, selezioneNumerica){
+  disegnaContenitore(xInizio, ySelettori, larghezza, altezzaSelettore, altezzaSelettore / 2);
 
-  for(let i = 0; i < fasceEta.length; i++){
-    let x = xSecondaSezione + i * larghezzaPillola;
+  let larghezzaPillola = larghezza / opzioni.length;
 
-    if(etaSelezionata == i){
-      fill(coloriEta[i]);
-      rect(x, ySelettori, larghezzaPillola, altezzaSelettore, altezzaSelettore / 2);
+  for(let i = 0; i < opzioni.length; i++){
+    let x = xInizio + i * larghezzaPillola;
+    let attivo = selezioneNumerica ? selezione == i : selezione == opzioni[i];
+
+    // La fascia di base resta bianca; la selezione è un ovale scuro
+    // leggermente più piccolo, così si vede il bordo bianco sottostante.
+    fill('#FFFFFF');
+    rect(x, ySelettori, larghezzaPillola, altezzaSelettore, altezzaSelettore / 2);
+
+    if(attivo){
+      fill('#1E1E1E');
+      rect(x + 3, ySelettori + 3, larghezzaPillola - 6, altezzaSelettore - 6, (altezzaSelettore - 6) / 2);
       fill('#FFFFFF');
       textStyle(BOLD);
     }else{
@@ -232,8 +250,14 @@ function disegnaSelettoreEta(){
 
     textSize(12);
     textAlign(CENTER, CENTER);
-    text(fasceEta[i], x + larghezzaPillola / 2, ySelettori + altezzaSelettore / 2);
+    text(opzioni[i], x + larghezzaPillola / 2, ySelettori + altezzaSelettore / 2);
   }
+}
+
+function riavviaAnimazioni(){
+  inizioAnimazioneAiuto = millis();
+  tempoInizioMovimento = millis();
+  inizioAnimazioneCiambella = millis();
 }
 
 function mousePressed(){
@@ -243,17 +267,13 @@ function mousePressed(){
     if(mouseX >= margine && mouseX <= margine + larghezzaGenere){
       let indice = floor((mouseX - margine) / (larghezzaGenere / generi.length));
       genereSelezionato = generi[indice];
-      inizioAnimazioneAiuto = millis();
-      tempoInizioMovimento = millis();
-      inizioAnimazioneCiambella = millis();
+      riavviaAnimazioni();
     }
 
     // click sul selettore dell'età
     if(mouseX >= xSecondaSezione && mouseX <= xSecondaSezione + larghezzaEta){
       etaSelezionata = floor((mouseX - xSecondaSezione) / (larghezzaEta / fasceEta.length));
-      inizioAnimazioneAiuto = millis();
-      tempoInizioMovimento = millis();
-      inizioAnimazioneCiambella = millis();
+      riavviaAnimazioni();
     }
   }
 
@@ -281,7 +301,7 @@ function mousePressed(){
 
 // box rosa
 function disegnaContenitoreGrafici(){
-  scorrimento = lerp(scorrimento, scorrimentoObiettivo, 0.15);
+  scorrimento = scorrimento + (scorrimentoObiettivo - scorrimento) * 0.15;
 
   let area = calcolaAreaContenitore();
   let altezzaContenitore = altezzaBox + paddingContenitore * 2;
@@ -342,7 +362,6 @@ function disegnaFrecciaTonda(x, y, verso){
   line(x + 3 * verso, y, x - 3 * verso, y + 6);
   noStroke();
 }
-
 // freccia tonda a sinistra
 function disegnaFrecce(){
   if(calcolaScorrimentoMassimo() == 0){
@@ -361,9 +380,8 @@ function disegnaFrecce(){
 function calcolaMisure(){
   paddingContenitore = width * 0.01;
   gapBox = width * 0.01;
-
-  let spazioSotto = distanzaPulsanti + altezzaSelettore + 24;
-  altezzaBox = height - yContenitore - paddingContenitore * 2 - spazioSotto;
+  let fondoContenitore = 815;
+  altezzaBox = fondoContenitore - yContenitore - paddingContenitore * 2;
   altezzaBox = max(altezzaBox, 150);
 
   // larghezza del primo e del terzo box dalle proporzioni
@@ -376,7 +394,7 @@ function calcolaMisure(){
 }
 
 function calcolaYPulsanti(){
-  return ySelettori - altezzaSelettore - 25;;
+  return ySelettori;
 }
 
 function disegnaPulsante(testo, x, y, verso){
@@ -385,9 +403,11 @@ function disegnaPulsante(testo, x, y, verso){
   disegnaContenitore(x, y, larghezzaPulsante, altezzaSelettore, altezzaSelettore / 2);
 
   if(hover){
-    fill('#1E1E1E');
+    fill('#FFFFFF');
     noStroke();
     rect(x, y, larghezzaPulsante, altezzaSelettore, altezzaSelettore / 2);
+    fill('#1E1E1E');
+    rect(x + 3, y + 3, larghezzaPulsante - 6, altezzaSelettore - 6, (altezzaSelettore - 6) / 2);
   }
 
   let coloreTesto = '#1E1E1E';
@@ -398,7 +418,7 @@ function disegnaPulsante(testo, x, y, verso){
   fill(coloreTesto);
   noStroke();
   textStyle(BOLD);
-  textSize(11);
+  textSize(12);
   textAlign(CENTER, CENTER);
 
   let xFreccetta;
@@ -437,6 +457,16 @@ function mouseSuPulsante(x, y){
          mouseY >= y && mouseY <= y + altezzaSelettore;
 }
 
+// Stile condiviso per i titoli dei grafici nei box.
+function disegnaTitoloGrafico(titolo, x, y){
+  fill("#1E1E1E");
+  textFont("Instrument Sans");
+  textStyle(BOLD);
+  textSize(20);
+  textAlign(LEFT, TOP);
+  text(titolo, x + 22, y + 22);
+}
+
 function disegnaGraficoPanoramica(){
   leggiDatiPanoramica();
 
@@ -457,12 +487,8 @@ function disegnaGraficoPanoramica(){
   noStroke();
   textFont("Instrument Sans");
 
-  //titolo del primo box
-  fill("#1E1E1E");
-  textStyle(BOLD);
-  textSize(16);
-  textAlign(LEFT, TOP);
-  text("01 |  Destinatari dell'aiuto", xBox + 16, yBox +18);
+  // titolo del grafico
+  disegnaTitoloGrafico("01 |  Destinatari dell'aiuto", xBox, yBox);
 
   //colori spicchi
   let coloreNonCoabitanti = coloriEta[etaSelezionata];
@@ -477,12 +503,12 @@ function disegnaGraficoPanoramica(){
   let centroVerticale = yInizioContenuto + altezzaContenuto / 2;
 
   // scritte della legenda
-  let margineInterno = 16;
+ let margineInterno = 22;
   let gapLaterale = 14;
-  let larghezzaLegenda = min(155, larghezza * 0.46);
+  let larghezzaLegenda = min(205, larghezza * 0.46);
   let larghezzaAreaCiambella = max(50, larghezza - margineInterno * 2 - larghezzaLegenda - gapLaterale);
 
-  let xLegenda = xBox + margineInterno * 4;
+  let xLegenda = xBox + 22;
   let xFineLegenda = xLegenda + larghezzaLegenda;
   let spazioRiga = 50;
   let altezzaBloccoTesti = panoramicaCoabitazione.length * spazioRiga;
@@ -496,15 +522,15 @@ function disegnaGraficoPanoramica(){
 
     fill("#303030");
     textStyle(NORMAL);
-    textSize(20);
+    textSize(18);
     textAlign(LEFT, CENTER);
     text(panoramicaCoabitazione[i][0], xLegenda + 30, yRiga + 14);
 
     fill("#1E1E1E");
     textStyle(BOLD);
-    textSize(17);
+    textSize(18);
     textAlign(RIGHT, CENTER);
-    text(round(valoriPanoramica[i]) + "%", xFineLegenda + 80, yRiga + 14);
+   text(round(valoriPanoramica[i]) + "%", xFineLegenda, yRiga + 14);
   }
 
   // calcolo del totale per gli angoli della ciambella
@@ -526,12 +552,19 @@ function disegnaGraficoPanoramica(){
   let centroX = xAreaCiambella + larghezzaAreaCiambella / 2 + 20;
   let altezzaRigaAiuto = (altezzaBox - 75) / 6;
   let yFondoUltimaRiga = yBox + 47 + 5 * altezzaRigaAiuto + 29;
-  let centroY = yFondoUltimaRiga - diametro / 2;
+  let centroY = centroVerticale + 12;
 
   // animazione della ciambella
   let angoloInizio = -HALF_PI;
 
-  let avanzamento = constrain((millis() - inizioAnimazioneCiambella) / durataAnimazioneCiambella, 0, 1);
+  let avanzamento = (millis() - inizioAnimazioneCiambella) / durataAnimazioneCiambella;
+
+if(avanzamento < 0){
+  avanzamento = 0;
+}
+if(avanzamento > 1){
+  avanzamento = 1;
+}
 
   let movimento = avanzamento;
 
@@ -576,11 +609,7 @@ function disegnaGraficoTipologiaAiuto(){
   textFont("Instrument Sans");
 
   // titolo del grafico
-  fill("#1E1E1E");
-  textStyle(BOLD);
-  textSize(16);
-  textAlign(LEFT, TOP);
-  text("02 |  Tipologia di aiuto", xBox + 16, yBox + 18);
+  disegnaTitoloGrafico("02 |  Tipologia di aiuto", xBox, yBox);
 
   // dimensioni delle due colonne
   let larghezzaColonna = (larghezza - 48) / 2;
@@ -600,36 +629,39 @@ function disegnaGraficoTipologiaAiuto(){
       indice = i - 6;
     }
 
-    let x = xBox + 16 + colonna * (larghezzaColonna + 16);
-    let y = yBox + 47 + indice * altezzaRiga;
+    let x = xBox + 22 + colonna * (larghezzaColonna + 16);
+    let y = yBox + 55 + indice * altezzaRiga;
 
     // nome della tipologia
     fill("#303030");
     textStyle(NORMAL);
-    textSize(12);
+    textSize(18);
     textAlign(LEFT, TOP);
     text(tipologieAiuto[i][0], x, y);
 
     // dimensioni della barra
-    let larghezzaBarra = larghezzaColonna - 48;
-    let altezzaBarra = 10;
+   let larghezzaBarra = larghezzaColonna - 68;
+  let altezzaBarra = 10;
 
-    let yBarra = y + 19;
+  let yBarra = y + 24;
 
     // barra di sfondo bianca
     noStroke();
     fill("#FFFFFF");
     rect(x, yBarra, larghezzaBarra, altezzaBarra, 10);
 
-    
+
    // calcolo l'avanzamento dell'animazione
   let ritardo = i * 45;
 
-  let avanzamento = constrain(
-  (millis() - inizioAnimazioneAiuto - ritardo) / durataAnimazioneAiuto,
-  0,
-  1
-  );
+  let avanzamento = (millis() - inizioAnimazioneAiuto - ritardo) / durataAnimazioneAiuto;
+
+if(avanzamento < 0){
+  avanzamento = 0;
+}
+if(avanzamento > 1){
+  avanzamento = 1;
+}
 
   // movimento progressivo e morbido
   let movimento = 1 - pow(1 - avanzamento, 3);
@@ -653,11 +685,10 @@ rect(x, yBarra, lunghezzaPiena, altezzaBarra, 10);
 // percentuale con dissolvenza
 fill(30, 30, 30, 255 * avanzamento);
 textStyle(BOLD);
-textSize(12);
+textSize(18);
 textAlign(LEFT, CENTER);
 
-text(
-  round(valoriAiuto[i]) + "%",
+text(round(valoriAiuto[i]) + "%",
   x + larghezzaBarra + 12,
   yBarra + altezzaBarra / 2
 );
@@ -666,106 +697,15 @@ text(
   drawingContext.restore();
 }
 
-function leggiDatiPanoramica(){
-  let genereCSV;
-
-  if(genereSelezionato == "DONNA"){
-   genereCSV = "femmine";
-  } else if(genereSelezionato == "UOMO"){
-    genereCSV = "maschi";
-  }else{
-    genereCSV = "entrambi";
-  }
-
-  let fasciaCSV = fasceEta[etaSelezionata];
-
-  if(fasciaCSV == "75+"){
-    fasciaCSV = "75 e più";
-  }
-  for(let i = 0; i < database.getRowCount(); i++){
-    if(database.get(i, "genere") == genereCSV &&
-       database.get(i, "fascia_eta") == fasciaCSV){
-    
-    valoriPanoramica = [];
-
-    //dopo aver trovato la riga giusta, legge tre valori che corrispondono alle tre righe
-    for(let j = 0; j < panoramicaCoabitazione.length; j++){
-      let valore = database.getNum(i, panoramicaCoabitazione[j][1]);
-      valoriPanoramica.push(valore);
-    }
-    return;
-
-  }
-  }
-}
-
-function leggiDatiAiuto(){
-
-  // traduco il genere selezionato nel valore del CSV
-  let genereCSV;
-
-  if(genereSelezionato == "DONNA"){
-    genereCSV = "femmine";
-  }else if(genereSelezionato == "UOMO"){
-    genereCSV = "maschi";
-  }else{
-    genereCSV = "entrambi";
-  }
-
-  // traduco la fascia d'età nel valore del CSV
-  let fasciaCSV = fasceEta[etaSelezionata];
-
-  if(fasciaCSV == "75+"){
-    fasciaCSV = "75 e più";
-  }
-
-  // cerco la riga corrispondente nel database
-  for(let i = 0; i < database.getRowCount(); i++){
-
-    if(database.get(i, "genere") == genereCSV &&
-       database.get(i, "fascia_eta") == fasciaCSV){
-
-      // salvo le percentuali delle 12 tipologie
-      valoriAiuto = [];
-
-      for(let j = 0; j < tipologieAiuto.length; j++){
-
-        let valore = database.getNum(i, tipologieAiuto[j][1]);
-
-        valoriAiuto.push(valore);
-      }
-
-      return;
-    }
-  }
-}
-
-// disegna i cerchi del grafico sulle relazioni
-function creaCerchi(){
-  cerchi = [];
-
-  for(let i = 0; i < destinatari.length; i++){
-    cerchi.push({
-      x: random(0.3, 0.7) * larghezzaBox[2],
-      y: random(0.3, 0.7) * altezzaBox,
-      raggio: 0,
-      raggioObiettivo: 0,
-      valore: 0
-    });
-  }
-}
-
+// Converte le selezioni nei valori usati dal CSV e trova la riga corrispondente.
 function trovaRigaDatabase(){
-  let genereCSV;
+  let generiCSV = {
+    "DONNA": "femmine",
+    "UOMO": "maschi",
+    "TOTALE": "entrambi"
+  };
 
-  if(genereSelezionato == "DONNA"){
-    genereCSV = "femmine";
-  }else if(genereSelezionato == "UOMO"){
-    genereCSV = "maschi";
-  }else{
-    genereCSV = "entrambi";
-  }
-
+  let genereCSV = generiCSV[genereSelezionato];
   let fasciaCSV = fasceEta[etaSelezionata];
 
   if(fasciaCSV == "75+"){
@@ -780,6 +720,45 @@ function trovaRigaDatabase(){
   }
 
   return -1;
+}
+
+// Legge dal database i valori indicati nell'elenco di colonne ricevuto.
+function leggiValori(colonne){
+  let riga = trovaRigaDatabase();
+  let valori = [];
+
+  if(riga == -1){
+    return valori;
+  }
+
+  for(let i = 0; i < colonne.length; i++){
+    valori.push(database.getNum(riga, colonne[i][1]));
+  }
+
+  return valori;
+}
+
+function leggiDatiPanoramica(){
+  valoriPanoramica = leggiValori(panoramicaCoabitazione);
+}
+
+function leggiDatiAiuto(){
+  valoriAiuto = leggiValori(tipologieAiuto);
+}
+
+// disegna i cerchi del grafico sulle relazioni
+function creaCerchi(){
+  cerchi = [];
+
+  for(let i = 0; i < destinatari.length; i++){
+    cerchi.push({
+      x: random(0.22, 0.62) * larghezzaBox[2],
+      y: random(0.3, 0.7) * altezzaBox,
+      raggio: 0,
+      raggioObiettivo: 0,
+      valore: 0
+    });
+  }
 }
 
 function disegnaGraficoRelazione(){
@@ -803,7 +782,7 @@ function disegnaGraficoRelazione(){
     cerchi[i].valore = valore;
 
     cerchi[i].raggioObiettivo = sqrt(valore) * fattoreRaggio;
-    cerchi[i].raggio = lerp(cerchi[i].raggio, cerchi[i].raggioObiettivo, 0.1);
+    cerchi[i].raggio = cerchi[i].raggio + (cerchi[i].raggioObiettivo - cerchi[i].raggio) * 0.1;
   }
 
   if(millis() - tempoInizioMovimento < durataMovimento){
@@ -827,18 +806,13 @@ function disegnaGraficoRelazione(){
   disegnaEtichetteCerchi(xBox, yBox, larghezza);
 
   // titolo del grafico
-  fill("#1E1E1E");
-  textFont("Instrument Sans");
-  textStyle(BOLD);
-  textSize(16);
-  textAlign(LEFT, TOP);
-  text("02 |  Relazione con i destinatari", xBox + 16, yBox + 18);
+  disegnaTitoloGrafico("02 |  Relazione con i destinatari", xBox, yBox);
 
   drawingContext.restore();
 }
 
 function aggiornaForze(larghezza){
-  let centroX = larghezza / 2;
+  let centroX = larghezza * 0.50;
   let centroY = spazioTitolo + (altezzaBox - spazioTitolo) / 2;
 
   // attrazione verso il centro del box
@@ -852,8 +826,11 @@ function aggiornaForze(larghezza){
 
     // bordi del box
     for(let i = 0; i < cerchi.length; i++){
-      cerchi[i].x = constrain(cerchi[i].x, cerchi[i].raggio + 10, larghezza - cerchi[i].raggio - 10);
-      cerchi[i].y = constrain(cerchi[i].y, spazioTitolo + cerchi[i].raggio, altezzaBox - cerchi[i].raggio - 10);
+      cerchi[i].x = max(cerchi[i].raggio + 10, cerchi[i].x);
+      cerchi[i].x = min(cerchi[i].x, larghezza - cerchi[i].raggio - 10);
+
+      cerchi[i].y = max(spazioTitolo + cerchi[i].raggio, cerchi[i].y);
+      cerchi[i].y = min(cerchi[i].y, altezzaBox - cerchi[i].raggio - 10);
     }
 
     // collisioni tra i cerchi
@@ -903,12 +880,12 @@ function disegnaEtichetteCerchi(xBox, yBox, larghezza){
 
       fill("#FFFFFF");
       textStyle(NORMAL);
-      textSize(11);
-      text(destinatari[i][0], cx, cy - 8);
+      textSize(18);
+      text(destinatari[i][0], cx, cy - 12);
 
-      fill("#1E1E1E");
+      fill("#FFFFFF");
       textStyle(BOLD);
-      textSize(13);
+      textSize(18);
       text(formattaPercentuale(cerchi[i].valore), cx, cy + 8);
 
     }else if(dist(mouseX, mouseY, cx, cy) < cerchi[i].raggio + 4){
@@ -923,14 +900,15 @@ function disegnaEtichetteCerchi(xBox, yBox, larghezza){
     let etichetta = destinatari[cerchioSotto][0] + "  " + formattaPercentuale(c.valore);
 
     textFont("Instrument Sans");
-    textStyle(BOLD);
-    textSize(11);
+    textStyle(NORMAL);
+    textSize(18);
 
     let larghezzaEtichetta = textWidth(etichetta) + 20;
     let altezzaEtichetta = 24;
 
     let x = xBox + c.x - larghezzaEtichetta / 2;
-    x = constrain(x, xBox + 8, xBox + larghezza - larghezzaEtichetta - 8);
+   x = max(xBox + 8, x);
+  x = min(x, xBox + larghezza - larghezzaEtichetta - 8);
 
     let y = yBox + c.y - c.raggio - altezzaEtichetta - 6;
     y = max(y, yBox + 8);
