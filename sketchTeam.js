@@ -95,13 +95,10 @@ function draw(){
 
     //sottotitolo
     fill('#444444');
-    textStyle(BOLDITALIC);
-    textSize(28);
-    text("Ogni pezzo di puzzle contribuisce all’insieme.", 32, 90);
-
-    //testo
     textStyle(ITALIC);
-    text("Come nelle reti di aiuto che abbiamo indagato, anche questo progetto nasce dalla collaborazione.", 32, 123);
+    textSize(28);
+    text("Come nelle reti di aiuto che abbiamo indagato, anche questo progetto nasce dalla collaborazione.", 32, 90);
+
 
     //posizioni e dimensioni dei puzzle
     let spostamentoX = width / 2 - 756;
