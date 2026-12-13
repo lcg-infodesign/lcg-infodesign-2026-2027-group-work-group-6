@@ -107,7 +107,7 @@ function draw() {
   );
   //note dataset
   fill(testoSecondarioInfo);
-  textStyle(ITALIC);
+  textStyle(NORMAL);
   textSize(12);
   textLeading(13);
   text("¹ Pubblicazione Istat.  ² Fonte: Istat, nota metodologica, p. 13.", 711, 499);
@@ -172,7 +172,7 @@ function draw() {
   noStroke();
   textStyle(NORMAL);
   textAlign(LEFT, TOP);
-  textSize(16);
+  textSize(18);
   text(
     "Politecnico di Milano | Corso di laurea in Design della comunicazione | Laboratorio di Computer Grafica per l'Information Design | Anno accademico 26/27",
     32, 1450
@@ -212,14 +212,14 @@ function disegnaBoxInfo(x, y, larghezza, altezza, coloreSfondo, coloreTitolo, ti
   fill(coloreTitolo);
   textAlign(LEFT, TOP);
   textStyle(BOLD);
-  textSize(26);
+  textSize(28);
 
   text(titolo, x + 29, y + 28);
 
   //domanda sotto il titolo
   fill(testoSecondarioInfo);
-  textStyle(ITALIC);
-  textSize(22);
+  textStyle(NORMAL);
+  textSize(20);
 
   text(domanda, x + 29, y + 63);
 }
@@ -268,8 +268,8 @@ function disegnaLegendaInfo() {
 
   //spiegazioni
   fill(testoSecondarioInfo);
-  textSize(17);
-  textStyle(ITALIC);
+  textSize(18);
+  textStyle(NORMAL);
 
   text("Il pallino", 960, 1045);
   text("Il puzzle", 1260, 1045);
@@ -298,7 +298,7 @@ function disegnaLegendaInfo() {
   }
 
   fill(testoSecondarioInfo);
-  textStyle(ITALIC);
+  textStyle(NORMAL);
   text("I colori", 1280, 1164);
 
   textStyle(BOLD);
@@ -320,7 +320,7 @@ function disegnaLegendaInfo() {
 
   //testo
   fill(testoSecondarioInfo);
-  textStyle(ITALIC);
+  textStyle(NORMAL);
   text("Il riempimento", 1065, 1273);
   textStyle(BOLD);
   text("l’intensità della cura", 1065, 1294);
