@@ -296,8 +296,8 @@ function draw() {
       let opacitaSpiegazione = avanzamentoSpiegazione * (1 - avanzamentoOrdina);
 
       disegnaSpiegazioneHome(
-        "Distribuiti nella\nsocietà, proprio\ncome nella\nvisualizzazione,\nchi svolge il lavoro\ndi caregiver rimane\nspesso invisibile.",
-        xSpiegazione, ySequenza, 7, opacitaSpiegazione
+        "Distribuiti nella\nsocietà, proprio\ncome nella\nvisualizzazione,\ni caregiver passano\nspesso inosservati.",
+        xSpiegazione, ySequenza+45, 7, opacitaSpiegazione
       );
     }
 
@@ -526,6 +526,7 @@ function disegnaComandiIntroduzione(x, y) {
   //controllo se il cursore si trova sopra il link
   let sopraLink = mouseSulBottone(xSalta, ySalta - window.scrollY, 218, 48);
 
+  fill("#959494");
   textAlign(RIGHT, CENTER);
   if (sopraLink) { 
     //stato hover
@@ -547,7 +548,6 @@ function disegnaComandiIntroduzione(x, y) {
   }
   pop();
 }
-
 //schermata 2
 function disegnaIntroduzione() {
   push();
