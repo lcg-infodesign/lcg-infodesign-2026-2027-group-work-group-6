@@ -288,7 +288,7 @@ function draw() {
   textStyle(BOLD);
   textSize(20);
   textAlign(LEFT, TOP);
-  text("DONNE", xSinistra, 380);
+  text("FEMMINE", xSinistra, 380);
 
   //chiamo funzione contenitore ombra uomini
   disegnaContenitore(158, 530, 1288, 234, 18.4);
@@ -297,7 +297,7 @@ function draw() {
   textStyle(BOLD);
   textSize(20);
   textAlign(LEFT, TOP);
-  text("UOMINI", xSinistra, 636);
+  text("MASCHI", xSinistra, 636);
 
   //chiamo funzione disegno i pezzi arrotondati e i cerchi per gli incastri
   disegnaPuzzle(yPuzzleDonne);
