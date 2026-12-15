@@ -220,11 +220,11 @@ function draw() {
   //2024 grassetto
   let xAnno = xSinistra + textWidth(testoItalia) + 6; //funzione che calcola la larghezza del testo
   textStyle(BOLD);
-  text("2024", xAnno, ySottotitolo);
+  text(" 2024", xAnno, ySottotitolo);
   //dopo 2024
   let xTesto = xAnno + textWidth("2024");
   textStyle(NORMAL);
-  text(". Intensità dell’aiuto informale per genere e fasce d’età.", xTesto, ySottotitolo);
+  text(" . Intensità dell’aiuto informale per genere e fasce d’età.", xTesto, ySottotitolo);
 
   pop();
 

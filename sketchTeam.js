@@ -95,7 +95,7 @@ function draw(){
 
     //sottotitolo
     fill('#444444');
-    textStyle(ITALIC);
+    textStyle(NORMAL);
     textSize(28);
     text("Come nelle reti di aiuto che abbiamo indagato, anche questo progetto nasce dalla collaborazione.", 32, 90);
 

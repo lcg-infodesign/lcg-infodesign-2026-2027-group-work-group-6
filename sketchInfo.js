@@ -129,7 +129,7 @@ function draw() {
   );
   disegnaVoceInfo(
     "03 | Dettaglio - Le relazioni e le attività",
-    "Esplorare le condizioni di coabitazione con le persone assistite e approfondire le tipologie di aiuto e le relazioni con i destinatari non coabitanti.",
+    "Approfondire le tipologie di aiuto e le relazioni con i destinatari, confrontando i dati per genere e fascia d’età.",
     75, 862, 644
   );
 

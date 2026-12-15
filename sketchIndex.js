@@ -656,6 +656,9 @@ function disegnaTestoDati(xTesto, ySequenza, opacita) {
   textLeading(90);
   text("su 100 prestano aiuto\ngratuito a qualcuno con\ncui non convivono", 0, 120);
 
+  textSize(28)
+  text("Italia, 2024 | Popolazione di 18 anni e più | Fonte: ISTAT", 0, 350);
+
   pop();
 }
 
