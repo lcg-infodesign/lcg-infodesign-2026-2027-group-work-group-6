@@ -178,9 +178,9 @@ function draw() {
 
   //faccio avanzare o tornare indietro il raggruppamento
   if (ordinaAttivo) {
-    avanzamentoOrdina = min(1, avanzamentoOrdina + 0.04);
+    avanzamentoOrdina = min(1, avanzamentoOrdina + 0.08);
   } else {
-    avanzamentoOrdina = max(0, avanzamentoOrdina - 0.04);
+    avanzamentoOrdina = max(0, avanzamentoOrdina - 0.08);
   }
 
   //visualizzo la griglia

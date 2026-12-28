@@ -1,6 +1,7 @@
 let puzzle1, puzzle2, puzzle3, puzzle4, puzzle5, puzzle6;
 let pezzi = [];  //array per applicare azioni a ciascun pezzo
 let pezzoHover = null;  //servirà per ricordare su quale tessera sta il mouse
+let emailCliccabile = null;  //ricordo quale indirizzo email si trova sotto il mouse
 
 async function setup(){
 
@@ -17,9 +18,12 @@ async function setup(){
         fronte: await loadImage("assets/facce-01.svg"),
         retro: await loadImage("assets/facce-01Retro.svg"),
         nome: "SOFIA\nD'AURIA", colore: "#54B8A0",
+        ruolo: "Coding",
+        email: "sofia.dauria@mail.polimi.it",
+        emailX: 490, emailY: 712,
         area: [438, 469, 775, 801],  //servirà per capire le dimensioni entro cui il mouse sta sulla tessera
         ruoloX: 465, ruoloY: 555,  //posizione della scritta ruolo
-        nomeX: 532, nomeY: 618,  //posizione scritta nome e cognome
+        nomeX: 475, nomeY: 618,  //posizione scritta nome e cognome
         angolo: -8, ingrandimento: 1,  //inclinazione delle scritte e all'inizio ha una dimnsione normale
         opacitaRetro: 0  //all'inizio il retro è invisibile
     };
@@ -28,49 +32,64 @@ async function setup(){
         fronte: await loadImage("assets/facce-02.svg"),
         retro: await loadImage("assets/facce-02Retro.svg"),
         nome: "BEATRICE\nZUILA\nMURATORI", colore: "#F6C543",
+        ruolo: "Visual design",
+        email: "beatricezuila.muratori@mail.polimi.it",
+        emailX: 738, emailY: 690,
         area: [609, 451, 1019, 814],
-        ruoloX: 760, ruoloY: 520,
-        nomeX: 795, nomeY: 591,
-        angolo: 0, ingrandimento: 1, opacitaRetro: 0
+        ruoloX: 738, ruoloY: 510,
+        nomeX: 768, nomeY: 573,
+        angolo: -1, ingrandimento: 1, opacitaRetro: 0
     };
 
     puzzle3 = {
         fronte: await loadImage("assets/facce-03.svg"),
         retro: await loadImage("assets/facce-03Retro.svg"),
         nome: "STELLA\nLUCREZIA\nNGOLONG", colore: "#EC612A",
+        ruolo: "Coding",
+        email: "stellalucrezia.ngolong@mail.polimi.it",
+        emailX: 985, emailY: 695,
         area: [968, 481, 1277, 805],
-        ruoloX: 1020, ruoloY: 514,
-        nomeX: 1040, nomeY: 588,
-        angolo: 8, ingrandimento: 1, opacitaRetro: 0
+        ruoloX: 1020, ruoloY: 508,
+        nomeX: 1036, nomeY: 576,
+        angolo: 8.6, ingrandimento: 1, opacitaRetro: 0
     };
 
     puzzle4 = {
         fronte: await loadImage("assets/facce-04.svg"),
         retro: await loadImage("assets/facce-04Retro.svg"),
         nome: "LAURA\nPETRALIA", colore: "#F2A8DF",
+        ruolo: "Visual design\nand illustrations",
+        email: "laura.petralia@mail.polimi.it",
+        emailX: 475, emailY: 957,
         area: [425, 722, 735, 1064],
-        ruoloX: 495, ruoloY: 776,
-        nomeX: 509, nomeY: 859,
-        angolo: 6, ingrandimento: 1, opacitaRetro: 0
+        ruoloX: 493, ruoloY: 768,
+        nomeX: 485, nomeY: 862,
+        angolo: 5.5, ingrandimento: 1, opacitaRetro: 0
     };
 
     puzzle5 = {
         fronte: await loadImage("assets/facce-05.svg"),
         retro: await loadImage("assets/facce-05Retro.svg"),
         nome: "GAIA\nRESTELLI", colore: "#EA336C",
+        ruolo: "Coding",
+        email: "gaia.restelli@mail.polimi.it",
+        emailX: 760, emailY: 950,
         area: [689, 723, 1022, 1057],
-        ruoloX: 750, ruoloY: 782,
-        nomeX: 772, nomeY: 857,
-        angolo: 0, ingrandimento: 1, opacitaRetro: 0
+        ruoloX: 755, ruoloY: 788,
+        nomeX: 756, nomeY: 854,
+        angolo: 0.3, ingrandimento: 1, opacitaRetro: 0
     };
 
     puzzle6 = {
         fronte: await loadImage("assets/facce-06.svg"),
         retro: await loadImage("assets/facce-06Retro.svg"),
         nome: "ELVIRA\nSANNINO", colore: "#8383F7",
+        ruolo: "Coding",
+        email: "elvira.sannino@mail.polimi.it",
+        emailX: 1035, emailY: 977,
         area: [965, 736, 1278, 1031],
-        ruoloX: 989, ruoloY: 806,
-        nomeX: 1058, nomeY: 858,
+        ruoloX: 1013, ruoloY: 819,
+        nomeX: 1023, nomeY: 883,
         angolo: -7, ingrandimento: 1, opacitaRetro: 0
     };
 
@@ -132,6 +151,7 @@ function draw(){
 
     //inizialmente nessun puzzle è selezionato
     pezzoHover = null;
+    emailCliccabile = null;
 
     //controllo su quale pezzo si trova il mouse. imposto un ciclo però andando al contrario, ovvero decremento i, perchè se vado su un pezzo io voglio premere il pezzo che sta sopra e che quidi viene disegnato dopo
     for(let i = pezzi.length - 1; i >= 0; i--){
@@ -179,7 +199,7 @@ function draw(){
         }
         //aumento o diminuisco gradualmente la visibilità del retro
         if(pezzo === pezzoHover && pezzo.ingrandimento > sogliaRetro){
-            pezzo.opacitaRetro = min(255, pezzo.opacitaRetro + 18);  //aumento l'oipacità di 18 a ogni fotogramma 
+            pezzo.opacitaRetro = min(255, pezzo.opacitaRetro + 18);  //aumento l'oipacità di 18 a ogni fotogramma
         } else {
             pezzo.opacitaRetro = max(0, pezzo.opacitaRetro - 18);  //diminuisco l'opacità di 18
         }
@@ -204,7 +224,11 @@ function draw(){
     //il pezzo selezionato lo disegno sopra a tutti
     if(pezzoHover !== null){
         disegnaPezzo(pezzoHover);
-        cursor('pointer');  //modifico l'aspetto del cursore del mouse
+        if(emailCliccabile !== null){
+            cursor('pointer');  //modifico l'aspetto del cursore del mouse
+        } else {
+            cursor('default');
+        }
     } else {
         cursor('default');
     }
@@ -265,7 +289,7 @@ function disegnaPezzo(pezzo){
     drawingContext.shadowOffsetY = 8 * intensitaOmbra;
 
     //calcolo la trasparenza delle due immagini e delle scritte
-    let avanzamento = pezzo.opacitaRetro / 255;  //divido per 255 perchè .globalAlpha accetta valori tra 0 e 1 
+    let avanzamento = pezzo.opacitaRetro / 255;  //divido per 255 perchè .globalAlpha accetta valori tra 0 e 1
     let opacitaFronte = min(1, (1 - avanzamento) * 2);  //quando avanamento aumenta il risultato diminuisce, x2 per far rimanere il fronte opaco durante metà animazione
     let opacitaRetro = min(1, avanzamento * 2);  //all'aumentare di avanzamento la visibilità aumenta
     let opacitaTesto = max(0, (avanzamento - 0.6) / 0.4);  //la scritta deve comparire quando l'animazione è al 60%
@@ -328,7 +352,7 @@ function disegnaPezzo(pezzo){
                 pezzo.altezza
             );
         }
-        //il fronte torna gradualmente visibile mentre il retro scompare 
+        //il fronte torna gradualmente visibile mentre il retro scompare
         if(opacitaRetro > 0){
             drawingContext.globalAlpha = opacitaRetro;
             drawingContext.shadowColor = "rgba(0, 0, 0, " + 0.18 * avanzamento + ")";
@@ -357,7 +381,7 @@ function disegnaPezzo(pezzo){
         fill(pezzo.colore);
         noStroke();
         textStyle(BOLD);
-        textSize(27);
+        textSize(28);
         textAlign(LEFT, TOP);
 
         push();
@@ -369,8 +393,10 @@ function disegnaPezzo(pezzo){
         );
         //ruoto la scritta
         rotate(radians(pezzo.angolo));
-        //scritta RUOLO
-        text("Ruolo", 0, 0);
+        //scritta ruolo
+        textLeading(28);
+        drawingContext.font = "500 28px 'Instrument Sans'";
+        text(pezzo.ruolo, 0, 0);
 
         pop();
 
@@ -382,13 +408,63 @@ function disegnaPezzo(pezzo){
         );
         rotate(radians(pezzo.angolo));
         //nome e cognome
-        textLeading(30);
+        textSize(28);
+        textLeading(28);
         text(pezzo.nome, 0, 0);
 
         pop();
+
+        //scrivo l'indirizzo email nella parte inferiore del pezzo
+        push();
+        translate(
+            xImmagine - centroX + pezzo.emailX * scalaTestoX,
+            yImmagine - centroY + pezzo.emailY * scalaTestoY
+        );
+        rotate(radians(pezzo.angolo));
+        textStyle(NORMAL);
+        textSize(13);
+        text(pezzo.email, 0, 0);
+
+        //controllo se il mouse si trova sull'indirizzo email
+        if(pezzo === pezzoHover){
+
+            //calcolo la posizione dell'indirizzo considerando l'ingrandimento
+            let xEmail = centroX + (xImmagine - centroX + pezzo.emailX * scalaTestoX) * pezzo.ingrandimento;
+            let yEmail = centroY + (yImmagine - centroY + pezzo.emailY * scalaTestoY) * pezzo.ingrandimento;
+
+            //calcolo la posizione del mouse rispetto alla scritta
+            let x = (mouseX - xEmail) / pezzo.ingrandimento;
+            let y = (mouseY - yEmail) / pezzo.ingrandimento;
+
+            //inclinazione della scritta
+            let angolo = radians(pezzo.angolo);
+            let xMouse = x * cos(angolo) + y * sin(angolo);
+            let yMouse = -x * sin(angolo) + y * cos(angolo);
+
+            let larghezzaEmail = textWidth(pezzo.email);
+
+            if(xMouse >= 0 && xMouse <= larghezzaEmail &&
+            yMouse >= 0 && yMouse <= 16){
+
+                emailCliccabile = pezzo;
+
+                //sottolineo l'indirizzo quando il mouse si trova sopra
+                stroke(pezzo.colore);
+                strokeWeight(1);
+                line(0, 15, larghezzaEmail, 15);
+            }
+        }
+    pop();
     }
 
     drawingContext.globalAlpha = 1;
 
     pop();
+}
+
+//apro la posta elettronica quando clicco sull'indirizzo
+function mousePressed(){
+    if(emailCliccabile !== null && emailCliccabile === pezzoHover){
+        window.location.href = "mailto:" + emailCliccabile.email;
+    }
 }
