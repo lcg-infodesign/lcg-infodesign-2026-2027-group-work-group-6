@@ -32,8 +32,10 @@ let scrollAnimato = 0;
 let inizioSequenza = -1;
 let inizioSpiegazione = -1;
 //persone che prestano e non prestano aiuto
-let numeroAiutano = 36;
-let numeroNonAiutano = 64;
+let numeroNonAiutano = 75;
+let numeroMeno20 = 17;
+let numeroPiu20 = 8;
+let numeroAiutano = numeroMeno20 + numeroPiu20;
 //array di pallini ordinati e distribuiti casualmente
 let palliniOrdinatiHome = [];
 let palliniCasualiHome = [];
@@ -49,6 +51,7 @@ let passoXHome = (446.98 - diametroPallino) / 9;  //distanza tra i centri dei pa
 let passoYHome = (446.99 - diametroPallino) / 9;
 //indici dei due pallini a cui collego la legenda
 let indiceLegendaScuro = -1;
+let indiceLegendaContorno = -1;
 let indiceLegendaChiaro = -1;
 //salvo quale pulsante è selezionato nell'ultima schermata
 let ordinaHome = false;
@@ -115,26 +118,31 @@ async function setup() {
     }
   }
 
-  //preparo i pallini riempendo i due array
+    //preparo i pallini
   for (let i = 0; i < 100; i++) {
-    //array solo di 0 e 1
+
     if (i < numeroNonAiutano) {
       palliniOrdinatiHome.push(0);  //0 = non presta aiuto
+    } else if (i < numeroNonAiutano + numeroMeno20) {
+      palliniOrdinatiHome.push(1);  //1 = meno di 20 ore
     } else {
-      palliniOrdinatiHome.push(1);  //1 = presta aiuto
+      palliniOrdinatiHome.push(2);  //2 = 20 ore o più
     }
+
     //array di numeri da 0 a 99 per stabilire l'ordine di comparsa
     ordineComparsaHome.push(i);
   }
 
-  //mescolo i pallini chiari e scuri 
+  //mescolo i pallini
   palliniCasualiHome = shuffle(palliniOrdinatiHome);
+  //scelgo i tre pallini per la legenda
+  scegliPalliniLegenda();
   //mescolo ordine di comparsa pallini
   ordineComparsaHome = shuffle(ordineComparsaHome);
 
 
   //esamino tutti i pallini nella disposizione casuale. Per ciascuno recupero il tipo e poi cerco nell'array ordinato la prima posizione disponibile dello stesso tipo
-  let prossimoHome = [0, 0];
+  let prossimoHome = [0, 0, 0];
   for (let i = 0; i < 100; i++) {
     //recupero tipo pallino nella disposizione casuale
     let tipo = palliniCasualiHome[i];
@@ -148,9 +156,6 @@ async function setup() {
     //evito che due pallini abbiano la stessa destinazione quindi incremento
     prossimoHome[tipo] = destinazione + 1;
   }
-
-  //chiamo funzione che trova due pallini per la legendo
-  scegliPalliniLegenda();
 
   //chiamo funzione che crea la mattonella con le ombre
   sfondoMattonella = creaRiquadro(
@@ -221,7 +226,7 @@ function draw() {
   push();
   translate(0, 45 - scroll);  //45 serve perchè devo tenere in considerazione l'header
   //lo scroll aumenta mentre la traslazione diminuisce, così si scorre verso il basso ma gli elementi vengono spostati verso l'alto
-  
+
   if (scroll < 860) {
     disegnaCopertina();  //disegno titolo
     disegnaComandiIntroduzione(xSalta, ySalta - 45);
@@ -335,9 +340,9 @@ function draw() {
     if (avanzamentoFinale > 0) {
 
       if (ordinaHome) {
-        avanzamentoOrdinaFinale = min(1, avanzamentoOrdinaFinale + 0.04);
+        avanzamentoOrdinaFinale = min(1, avanzamentoOrdinaFinale + 0.06);
       } else {
-        avanzamentoOrdinaFinale = max(0, avanzamentoOrdinaFinale - 0.04);
+        avanzamentoOrdinaFinale = max(0, avanzamentoOrdinaFinale - 0.06);
       }
       //avanzamentofinale aumenta e spostamento 860 diminuinisce perchè deve salire dal basso
       disegnaSchermataFinale(860 * (1 - avanzamentoFinale));
@@ -620,13 +625,24 @@ function disegnaMattonellaHome(xMattonella, yMattonella, avanzamentoPallini, ava
     drawingContext.globalAlpha = opacita;  //applico l'opacità al pallino
 
     if (palliniCasualiHome[i] === 0) {
-      fill("#F6F6F6");
-    } 
-    else {
-      fill("#444444");
-    }
 
-    circle(x, y, diametroPallino);
+      noStroke();
+      fill("#F6F6F6");
+      circle(x, y, diametroPallino);
+
+    } else if (palliniCasualiHome[i] === 1) {
+
+      fill("#F1F1F1");
+      stroke("#535353");
+      strokeWeight(7);
+      circle(x, y, diametroPallino - 2.5);
+
+    } else {
+
+      noStroke();
+      fill("#444444");
+      circle(x, y, diametroPallino);
+    }
   }
   pop();
 }
@@ -654,46 +670,50 @@ function disegnaTestoDati(xTesto, ySequenza, opacita) {
 
   textSize(100);
   textLeading(90);
-  text("su 100 prestano aiuto\ngratuito a qualcuno con\ncui non convivono", 0, 120);
+  text("su 100 prestano \naiuto gratuito", 0, 127);
 
   textSize(28)
-  text("Italia, 2024 | Popolazione di 18 anni e più | Fonte: ISTAT", 0, 350);
+  textStyle(NORMAL);
+  text("Italia, 2024 | Popolazione di 18 anni e più | Fonte: ISTAT", 0, 282);
 
   pop();
 }
 
-//due pallini con la relativa legenda
+//tre pallini con la relativa legenda
 function scegliPalliniLegenda() {
 
-  //parto dalle colonne più a destra della griglia
-  for (let colonna = 9; colonna >= 0; colonna--) {
-    //cerco pallino scuro
-    for (let riga = 0; riga < 9; riga++) {  //scrivo riga<9 e non di 10 perchè serve una riga sotto in trovare il chiaro
-      //conosco quindi riga e colonna del pallino. trovo poi indice del pallino
-      let indice = riga * 10 + colonna;
+  //scelgo tre posizioni nell'ultima colonna
+  indiceLegendaScuro = 9;
+  indiceLegendaContorno = 29;
+  indiceLegendaChiaro = 49;
 
-      if (palliniCasualiHome[indice] !== 1) continue;
+  let indiciLegenda = [9, 29, 49];
+  let tipiLegenda = [2, 1, 0];
 
-      //cerco un pallino chiaro nella stessa colonna ma più in basso
-      let rigaIniziale = riga + 1;
-      if (rigaIniziale < 3) rigaIniziale = 3;
-      for (let rigaChiara = rigaIniziale; rigaChiara < 10; rigaChiara++) {
-        //come sopra calcolo l'indice del pallino
-        let indiceChiaro = rigaChiara * 10 + colonna;
+  for (let i = 0; i < 3; i++) {
 
-        if (palliniCasualiHome[indiceChiaro] === 0) {
-          //salvo gli indici dei due pallini
-          indiceLegendaScuro = indice;
-          indiceLegendaChiaro = indiceChiaro;
-          return;
-        }
+    let destinazione = indiciLegenda[i];
+
+    //controllo se nella posizione scelta c'è già il pallino corretto
+    if (palliniCasualiHome[destinazione] === tipiLegenda[i]) continue;
+
+    //cerco un pallino del tipo necessario
+    for (let j = 0; j < 100; j++) {
+
+      //non modifico le tre posizioni riservate alla legenda
+      if (indiciLegenda.includes(j)) continue;
+
+      if (palliniCasualiHome[j] === tipiLegenda[i]) {
+
+        //scambio la posizione dei due pallini
+        let temporaneo = palliniCasualiHome[destinazione];
+        palliniCasualiHome[destinazione] = palliniCasualiHome[j];
+        palliniCasualiHome[j] = temporaneo;
+
+        break;
       }
     }
   }
-  //se non trovo due pallini che mi servono nella stessa colonna 
-  //con indexof li trovo cercando nell'array 
-  indiceLegendaScuro = palliniCasualiHome.indexOf(1);
-  indiceLegendaChiaro = palliniCasualiHome.indexOf(0);
 }
 
 //schermata 5
@@ -707,12 +727,17 @@ function disegnaLegendaHome(xMattonella, ySequenza, opacita, avanzamentoLegenda)
   textStyle(NORMAL);
   textSize(28);
   textAlign(CENTER, CENTER);
-  text("1 pallino → 1 persona su 100", xMattonella + 359.5, ySequenza + 96);
-  //calcolo la posizione orizzontale della legenda
-  let xLegenda = xMattonella + 790 + 100 * (1 - avanzamentoLegenda);  //100 * (1 - avanzamentoLegenda) mi serve per far entrare la legenda da destra
 
-  disegnaVoceLegenda(indiceLegendaScuro, "Presta aiuto", xMattonella, ySequenza, xLegenda, ySequenza + 116);
-  disegnaVoceLegenda(indiceLegendaChiaro, "Non presta aiuto", xMattonella, ySequenza, xLegenda, ySequenza + 258);
+  text("1 pallino → 1 persona su 100", xMattonella + 359.5, ySequenza + 96);
+
+  //calcolo la posizione orizzontale della legenda
+  let xLegenda = xMattonella + 790 + 100 * (1 - avanzamentoLegenda);
+
+  disegnaVoceLegenda(indiceLegendaScuro, "Aiuta per 20h o più/sett.", xMattonella, ySequenza, xLegenda, ySequenza + 116);
+
+  disegnaVoceLegenda(indiceLegendaContorno, "Aiuta per meno 20h/sett.", xMattonella, ySequenza, xLegenda, ySequenza + 218);
+
+  disegnaVoceLegenda(indiceLegendaChiaro, "Non presta aiuto", xMattonella, ySequenza, xLegenda, ySequenza + 320);
 
   pop();
 }
