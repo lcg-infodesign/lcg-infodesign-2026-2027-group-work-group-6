@@ -319,7 +319,7 @@ function draw() {
 
     //disegno la mattonella dopo i testi per farli passare dietro di essa
     if (avanzamentoMattonella > 0 && avanzamentoInvito < 1) {
-      disegnaMattonellaHome(xMattonella, ySequenza + 51.915, avanzamentoPallini, avanzamentoMovimentoPallini, 1);
+      disegnaMattonellaHome(xMattonella, ySequenza + 51.915, avanzamentoPallini, avanzamentoMovimentoPallini, 0.94);
     }
 
     //scompare la legenda prima di raggruppare i pallini
@@ -340,15 +340,30 @@ function draw() {
     if (avanzamentoFinale > 0) {
 
       if (ordinaHome) {
-        avanzamentoOrdinaFinale = min(1, avanzamentoOrdinaFinale + 0.06);
+        avanzamentoOrdinaFinale = min(1, avanzamentoOrdinaFinale + 0.05);
       } else {
-        avanzamentoOrdinaFinale = max(0, avanzamentoOrdinaFinale - 0.06);
+        avanzamentoOrdinaFinale = max(0, avanzamentoOrdinaFinale - 0.05);
       }
       //avanzamentofinale aumenta e spostamento 860 diminuinisce perchè deve salire dal basso
       disegnaSchermataFinale(860 * (1 - avanzamentoFinale));
     }
   }
 
+  //scritta scorri per esplorare dalla seconda alla settima schermata
+  if (scroll >= 860 && avanzamentoFinale === 0) {
+    push();
+    noStroke();
+    fill("#444444");
+    textStyle(NORMAL);
+    textSize(18);
+    textAlign(CENTER, CENTER);
+    if (scroll < 900) {
+      text("Scorri per esplorare", 756, 824);
+    } else {
+      text("Scorri per esplorare", 756, 804);
+    }
+    pop();
+  }
   //cursore
   let sopraSalta = scroll < 860 && mouseSulBottone(xSalta, ySalta - scroll, 218, 48);
   //il cursore si trova sul bottone raggruppa/distrbuisci o su quello esplora i dati
@@ -559,10 +574,10 @@ function disegnaIntroduzione() {
   noStroke();
   fill("#1E1E1E");
   textStyle(BOLD);
-  textSize(260);
-  textLeading(210);
+  textSize(254);
+  textLeading(205);
   textAlign(LEFT, BASELINE);
-  text("Prendersi\ncura degli\naltri è un\nlavoro", 44, yIntroduzione + 190);
+  text("Prendersi\ncura degli\naltri è un\nlavoro", 44, yIntroduzione + 175);
   pop();
 }
 
