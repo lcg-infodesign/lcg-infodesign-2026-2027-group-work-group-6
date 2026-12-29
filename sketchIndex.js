@@ -25,7 +25,7 @@ let aperturaFinita = false;
 let headerHome;
 //posizione iniziale e finale della mattonella
 let xMattonellaIniziale = 1650; //inizio x della mattonella
-let xMattonellaFinale = 44;  //arrivo x della mattonella
+let xMattonellaFinale = 87.14;  //arrivo x della mattonella
 //posizione dello scorrimento utilizzata per rendere visivamente fluidi i movimenti
 let scrollAnimato = 0;
 //momento in cui iniziano le animazioni automatiche ovvero senza che l'utente debba scorrere
@@ -56,6 +56,8 @@ let indiceLegendaChiaro = -1;
 //salvo quale pulsante è selezionato nell'ultima schermata
 let ordinaHome = false;
 let avanzamentoOrdinaFinale = 0;
+
+let sopraDataset = false; //serve per link cliccabile
 
 //elementi grafici 
 let sfondoMattonella;
@@ -185,6 +187,7 @@ function draw() {
   background("#F1F1F1");
 
   let scroll = window.scrollY;  //scrolly restituisce la distanza verticale di cui la pgina è stata fatta scorrere
+  sopraDataset = false;
 
   //animazione iniziale
   if (!aperturaFinita) {
@@ -369,7 +372,7 @@ function draw() {
   //il cursore si trova sul bottone raggruppa/distrbuisci o su quello esplora i dati
   let sopraBottoni = mouseSulBottone(xBottoni, yBottoni, 218, 48) || mouseSulBottone(xEsplora, yEsplora, 230, 60);
 
-  if (sopraSalta || (scrollAnimato >= 6019 && sopraBottoni)) {
+  if (sopraDataset || sopraSalta || (scrollAnimato >= 6019 && sopraBottoni)) {
     cursor(HAND);
   } else {
     cursor(ARROW);
@@ -687,9 +690,34 @@ function disegnaTestoDati(xTesto, ySequenza, opacita) {
   textLeading(90);
   text("su 100 prestano \naiuto gratuito", 0, 127);
 
-  textSize(28)
+  textSize(28);
   textStyle(NORMAL);
-  text("Italia, 2024 | Popolazione di 18 anni e più | Fonte: ISTAT", 0, 282);
+
+  //disegno il testo della fonte
+  let testoFonte = "Italia, 2024 | Popolazione di 18 anni e più | Fonte:";
+  text(testoFonte, 0, 282);
+
+  //calcolo la posizione della parola ISTAT
+  let inizioLink = textWidth(testoFonte) + 7;
+  let larghezzaLink = textWidth("ISTAT");
+
+  //controllo se il mouse si trova sulla parola ISTAT
+  sopraDataset = mouseSulBottone(
+    xTesto + inizioLink * 0.58,
+    ySequenza + 400 + (282 - textAscent()) * 0.58,
+    larghezzaLink * 0.58,
+    (textAscent() + textDescent()) * 0.58
+  );
+  //diventa bold al passaggio del mouse
+  if (sopraDataset) {
+    textStyle(BOLD);
+  }
+  text(" ISTAT", inizioLink, 282);
+
+  //sottolineo la parola ISTAT
+  stroke("#1E1E1E");
+  strokeWeight(1.5);
+  line(inizioLink + 6, 286, inizioLink + textWidth("ISTAT") + 6, 286);
 
   pop();
 }
@@ -746,7 +774,7 @@ function disegnaLegendaHome(xMattonella, ySequenza, opacita, avanzamentoLegenda)
   text("1 pallino → 1 persona su 100", xMattonella + 359.5, ySequenza + 96);
 
   //calcolo la posizione orizzontale della legenda
-  let xLegenda = xMattonella + 790 + 100 * (1 - avanzamentoLegenda);
+  let xLegenda = xMattonella + 746.86 + 100 * (1 - avanzamentoLegenda);
 
   disegnaVoceLegenda(indiceLegendaScuro, "Aiuta per 20h o più/sett.", xMattonella, ySequenza, xLegenda, ySequenza + 116);
 
@@ -763,8 +791,8 @@ function disegnaVoceLegenda(indice, scritta, xMattonella, ySequenza, xLegenda, y
   if (indice === -1) return;  //controllo che siano stati trovati i pallini
 
   //calcolo le coordinate del centro del pallino
-  let xPallino = xMattonella + xGrigliaHome + diametroPallino / 2 + (indice % 10) * passoXHome;
-  let yPallino = ySequenza + 51.915 + yGrigliaHome + diametroPallino / 2 + floor(indice / 10) * passoYHome;
+  let xPallino = xMattonella + (xGrigliaHome + diametroPallino / 2 + (indice % 10) * passoXHome) * 0.94;
+  let yPallino = ySequenza + 51.915 + (yGrigliaHome + diametroPallino / 2 + floor(indice / 10) * passoYHome) * 0.94;
 
   stroke("#1E1E1E");
   strokeWeight(3);
@@ -910,6 +938,12 @@ function mousePressed() {
   //controllo se è stato cliccato il link ai dati nella prima pagina
   if (window.scrollY < 860 && mouseSulBottone(xSalta, ySalta - window.scrollY, 218, 48)) {
     window.location.href = "overview.html";
+    return;
+  }
+
+  //link alle tavole ISTAT
+  if (sopraDataset) {
+    window.location.href = "assets/tavole-istat.xlsx";
     return;
   }
 
