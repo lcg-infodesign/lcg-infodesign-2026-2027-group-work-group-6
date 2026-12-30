@@ -1,17 +1,45 @@
 let sfondoInfo = "#F1F1F1";
 let testoScuroInfo = "#1E1E1E";
 let testoSecondarioInfo = "#444444";
+//loghi footer
+let logoPolimiInfo;
+let logoDensityInfo;
+//posizione footer
+let yFooterInfo = 1500;
+let xEmailFooterInfo = 650;
 
-function setup() {
+let nomiFooterInfo = [
+  "Sofia D’Auria",
+  "Beatrice Zuila Muratori",
+  "Stella Lucrezia Ngolong",
+  "Laura Petralia",
+  "Gaia Restelli",
+  "Elvira Sannino"
+];
+
+let emailFooterInfo = [
+  "sofia.dauria@mail.polimi.it",
+  "beatricezuila.muratori@mail.polimi.it",
+  "stellalucrezia.ngolong@mail.polimi.it",
+  "laura.petralia@mail.polimi.it",
+  "gaia.restelli@mail.polimi.it",
+  "elvira.sannino@mail.polimi.it"
+];
+
+
+async function setup() {
 
   //genero una nuova combinazione di pezzi per il logo
   cambiaLogo();
 
-  createCanvas(windowWidth, 1510);
+  let canvasInfo = createCanvas(windowWidth, 2020);
 
   textFont("Instrument Sans");
-}
 
+  //carico i due loghi
+  logoPolimiInfo = await loadImage("assets/logo_polimi.svg");
+  logoDensityInfo = await loadImage("assets/logo_densitydesign.svg");
+}
 
 function draw() {
 
@@ -37,7 +65,6 @@ function draw() {
   //contenitore bianco con ombre
   disegnaContenitoreInfo(30, 173, 1452, 1227);
 
-  //contenitori colorati
   //tema
   disegnaBoxInfo(
     46, 188, 622, 342,
@@ -45,7 +72,6 @@ function draw() {
     "01 | IL TEMA",
     "Perché il lavoro fantasma?"
   );
-
   //dataset
   disegnaBoxInfo(
     683, 188, 784, 342,
@@ -53,7 +79,6 @@ function draw() {
     "02 | IL DATASET",
     "Da dove provengono i dati?"
   );
-
   //obiettivi di conoscenza
   disegnaBoxInfo(
     46, 545, 702, 415,
@@ -61,7 +86,6 @@ function draw() {
     "03 | GLI OBIETTIVI DI CONOSCENZA",
     "Cosa vogliamo raccontare?"
   );
-
   //elaborazione dei dati
   disegnaBoxInfo(
     763, 545, 704, 415,
@@ -69,7 +93,6 @@ function draw() {
     "04 | L’ELABORAZIONE DEI DATI",
     "Come abbiamo elaborato i dati?"
   );
-
   //scelte progettuali
   disegnaBoxInfo(
     46, 975, 1421, 410,
@@ -94,7 +117,7 @@ function draw() {
 
   //testo 2
   disegnaParagrafoInfo(
-    "Il progetto si basa sulle tavole statistiche della pubblicazione Istat Aiuti dati, ricevuti e reti di solidarietà – Anno 2024, realizzata a partire dall’indagine Famiglie e soggetti sociali.¹",
+    "Il progetto si basa sulle tavole statistiche della pubblicazione Istat Aiuti dati, ricevuti e reti di solidarietà - Anno 2024, realizzata a partire dall’indagine Famiglie e soggetti sociali.¹",
     711, 288, 725
   );
   disegnaParagrafoInfo(
@@ -105,7 +128,8 @@ function draw() {
     "Il dataset è organizzato in 27 tavole che riportano informazioni su caratteristiche sociodemografiche, tipologie di aiuto, destinatari, condizioni di coabitazione e tempo dedicato alla cura. I dati sono espressi in valori assoluti (in migliaia) e percentuali.",
     711, 390, 725
   );
-  //note dataset
+
+  //nota dataset
   fill(testoSecondarioInfo);
   textStyle(NORMAL);
   textSize(12);
@@ -135,16 +159,12 @@ function draw() {
 
   //testo 4
   disegnaParagrafoInfo(
-    "Abbiamo costruito il database di progetto selezionando e riorganizzando le tavole Istat 2, 3, 6, 12, 13, 14, 17 e 18, in funzione degli obiettivi di conoscenza. I dati utilizzati sono quelli percentuali, approssimatoial numero intero più vicino.",
+    "Abbiamo costruito il database di progetto selezionando e riorganizzando le tavole Istat 2, 6, 12, 13, 14, 17 e 18, in funzione degli obiettivi di conoscenza. ",
     791, 651, 646
   );
   disegnaParagrafoInfo(
-    "Per l’overview abbiamo messo in relazione la percentuale di persone che prestano o non prestano aiuto informale (tav. 12) con la distribuzione delle ore settimanali dedicate alla cura (tav. 17).",
-    791, 730, 646
-  );
-  disegnaParagrafoInfo(
-    "Poiché la tavola 17 considera esclusivamente chi presta aiuto, abbiamo rielaborato le percentuali per includere anche chi non lo presta, ottenendo una rappresentazione su 100 persone per ciascun genere e fascia d’età.",
-    791, 795, 646
+    "Per la home e l’overview, abbiamo messo in relazione la diffusione dell’aiuto (tav. 12) con la sua intensità (tav. 17), ricalcolando le percentuali per includere anche chi non presta aiuto. Nella home abbiamo aggregato i valori assoluti \n(tav. 12 segue e 17 segue), mentre nell’overview abbiamo mantenuto la distinzione per genere e fascia d’età. In entrambi i casi, le percentuali sono \nstate arrotondate al numero intero più vicino, ottenendo una rappresentazione su 100 persone.",
+    791, 713, 646
   );
   disegnaParagrafoInfo(
     "Nel dettaglio, le informazioni relative alla coabitazione, alle tipologie di aiuto e ai destinatari sono organizzate per genere e fascia d’età, mantenendo distinte le rispettive popolazioni di riferimento.",
@@ -167,20 +187,12 @@ function draw() {
 
   //disegno legenda nel contenitore viola
   disegnaLegendaInfo();
-  //scritta in fondo alla pagina
-  fill(testoSecondarioInfo);
-  noStroke();
-  textStyle(NORMAL);
-  textAlign(LEFT, TOP);
-  textSize(18);
-  text(
-    "Politecnico di Milano | Corso di laurea in Design della comunicazione | Laboratorio di Computer Grafica per l'Information Design | Anno accademico 26/27",
-    32, 1450
-  );
+
+  //disegno footer
+  disegnaFooterInfo();
 
   pop();
 }
-
 
 //creo funzione per disegnare contenitore bianco con ombra
 function disegnaContenitoreInfo(x, y, larghezza, altezza) {
@@ -188,12 +200,10 @@ function disegnaContenitoreInfo(x, y, larghezza, altezza) {
   push();
 
   noStroke();
-
-  //ombra del contenitore
+  //ombra
   drawingContext.shadowColor = "#AEAEC0";
   drawingContext.shadowBlur = 17;
   drawingContext.shadowOffsetY = 5;
-
   fill("#F1F1F1");
   rect(x, y, larghezza, altezza, 30);
 
@@ -208,6 +218,7 @@ function disegnaBoxInfo(x, y, larghezza, altezza, coloreSfondo, coloreTitolo, ti
   //rettangolo colorato
   fill(coloreSfondo);
   rect(x, y, larghezza, altezza, 20);
+
   //titolo del contenitore
   fill(coloreTitolo);
   textAlign(LEFT, TOP);
@@ -235,11 +246,11 @@ function disegnaParagrafoInfo(testo, x, y, larghezza) {
   textSize(18);
   textLeading(21);
 
-  //quando si raggiunge la larghezza indicata il testo va capo
+  //quando raggiunge la larghezza indicata il testo va a capo
   text(testo, x, y, larghezza);
 }
 
-//funzione per sottotitolo
+//funzione per obiettivi in grassetto
 function disegnaVoceInfo(titolo, descrizione, x, y, larghezza) {
 
   fill(testoScuroInfo);
@@ -249,7 +260,6 @@ function disegnaVoceInfo(titolo, descrizione, x, y, larghezza) {
 
   text(titolo, x, y);
 
-  //descrizione sotto il titolo
   disegnaParagrafoInfo(descrizione, x, y + 22, larghezza);
 }
 
@@ -263,10 +273,9 @@ function disegnaLegendaInfo() {
   fill(viola);
 
   circle(920, 1065, 40);
-
   disegnaPuzzleInfo(1170, 1040, 66);
 
-  //spiegazioni
+  //testo a fianco
   fill(testoSecondarioInfo);
   textSize(18);
   textStyle(NORMAL);
@@ -276,10 +285,10 @@ function disegnaLegendaInfo() {
 
   textStyle(BOLD);
 
-  text("l’individuo", 960, 1065);
-  text("la collaborazione", 1260, 1065);
+  text("L’individuo", 960, 1065);
+  text("La collaborazione", 1260, 1065);
 
-  //colori delle fasce d'età
+  //colori fasce d'età
   let coloriEta = [
     "#52B5D5",
     "#8383F7",
@@ -302,9 +311,8 @@ function disegnaLegendaInfo() {
   text("I colori", 1280, 1164);
 
   textStyle(BOLD);
-  text("le fasce d’età", 1280, 1185);
+  text("Le fasce d’età", 1280, 1185);
 
-  //tre livelli di intensità
   //pallino pieno
   fill(viola);
   circle(920, 1293, 40);
@@ -313,7 +321,7 @@ function disegnaLegendaInfo() {
   stroke(viola);
   strokeWeight(6);
   circle(972, 1293, 40);
-  //pallino bianco
+  //pallino vuoto
   noStroke();
   fill("#F1F1F1");
   circle(1024, 1293, 40);
@@ -323,22 +331,199 @@ function disegnaLegendaInfo() {
   textStyle(NORMAL);
   text("Il riempimento", 1065, 1273);
   textStyle(BOLD);
-  text("l’intensità della cura", 1065, 1294);
+  text("L’intensità della cura", 1065, 1294);
 }
 
-//funzione per disegnare il puzzle
+//funzione per disegnare il pezzo di puzzle
 function disegnaPuzzleInfo(x, y, dimensione) {
 
   noStroke();
   fill("#8383F7");
 
-  //sporgenza sul lato destro
-  circle(
-    x + dimensione,
-    y + dimensione / 4,
-    dimensione / 4
-  );
-
-  //corpo del puzzle con angoli arrotondati
+  //cerchietto lato destro
+  circle(x + dimensione, y + dimensione / 4, dimensione / 4);
+  //pezzo arrotondato
   rect(x, y, dimensione - 5, dimensione - 5, 7);
+}
+
+//funzione per disegnare il footer
+function disegnaFooterInfo() {
+
+  push();
+
+  let y = yFooterInfo;
+
+  //posizione delle tre colonne di testo
+  let xPrimaColonna = 110;
+  let xSecondaColonna = xEmailFooterInfo;
+  let xTerzaColonna = 1065;
+
+  //linea orizzontale 
+  stroke("#444444");
+  strokeWeight(3);
+  line(32, y, 1482, y);
+
+  noStroke();
+  textAlign(LEFT, TOP);
+  fill(testoSecondarioInfo);
+
+  //colonna 1
+  textStyle(BOLD);
+  textSize(28);
+
+  text("Politecnico di Milano", xPrimaColonna, y + 75);
+
+  textStyle(NORMAL);
+  textSize(20);
+  textLeading(26.5);
+
+  text("Laboratorio di Computer Grafica - Sezione\nInformation Design\nCorso di laurea in Design della comunicazione\nA.A. 2026/2027", xPrimaColonna, y + 130);
+
+  //loghi footer
+  imageMode(CORNER);
+  image(logoPolimiInfo, xPrimaColonna - 30, y + 225, 300, 127);
+  image(logoDensityInfo, xPrimaColonna - 27, y + 342, 120, 120);
+
+  //colonna 2
+  fill(testoSecondarioInfo);
+  textStyle(BOLD);
+  textSize(20);
+
+  text("Progetto di", xSecondaColonna, y + 81);
+
+  textStyle(NORMAL);
+  textSize(20);
+
+  let indiceSopraEmail = trovaEmailFooterInfo(mouseX, mouseY);
+
+  for (let i = 0; i < nomiFooterInfo.length; i++) {
+
+    let yNome = y + 130 + i * 55;
+    let yEmail = yNome + 26;
+
+    //nome
+    noStroke();
+    fill(testoSecondarioInfo);
+    text(nomiFooterInfo[i], xSecondaColonna, yNome);
+    //email
+    fill("#C4C6C7");
+    text(emailFooterInfo[i], xSecondaColonna, yEmail);
+
+    //sottolineatura solo al passaggio del mouse
+    if (indiceSopraEmail === i) {
+      stroke("#C4C6C7");
+      strokeWeight(1);
+
+      line(xSecondaColonna, yEmail + 23, xSecondaColonna + textWidth(emailFooterInfo[i]), yEmail + 23);
+    }
+    noStroke();
+  }
+
+  //cambio il cursore quando passo sopra un indirizzo
+  if (indiceSopraEmail !== -1 || sopraLicenzaInfo()) {
+    cursor(HAND);
+  } else {
+    cursor(ARROW);
+  }
+
+  //colonna 3
+  fill(testoSecondarioInfo);
+  textStyle(BOLD);
+  textSize(20);
+
+  text("Docenti", xTerzaColonna, y + 81);
+
+  textStyle(NORMAL);
+  textLeading(29);
+
+  text("Michele Mauri\nMichele Zanella", xTerzaColonna, y + 130);
+
+  textStyle(BOLD);
+
+  text("Cultori della materia", xTerzaColonna, y + 210);
+
+  textStyle(NORMAL);
+
+  text("Alessandra Facchin\nGabriele Giusti", xTerzaColonna, y + 260);
+
+  //licenza
+  fill("#C4C6C7");
+  textSize(18);
+  textStyle(BOLD);
+
+  text("© 2027 Gli autori.", xTerzaColonna, y + 340);
+
+  textStyle(NORMAL);
+  textLeading(21);
+
+  text("Salvo diversa indicazione, i contenuti di questo\nsito sono distribuiti con licenza Creative\nCommons Attribuzione 4.0 Internazionale\n(CC BY 4.0).", xTerzaColonna, y + 369);
+
+  //sottolineatura al passaggio del mouse
+  if (sopraLicenzaInfo()) {
+
+    textStyle(BOLD);
+    stroke("#C4C6C7");
+    strokeWeight(1);
+
+    line(xTerzaColonna, y + 451, xTerzaColonna + textWidth("(CC BY 4.0)"), y + 451);
+
+    noStroke();
+  }
+}
+
+//funzione per riconoscere l'indirizzo email
+function trovaEmailFooterInfo(xMouse, yMouse) {
+
+  push();
+
+  textFont("Instrument Sans");
+  textSize(20);
+  textStyle(NORMAL);
+
+  let indiceEmail = -1;
+
+  for (let i = 0; i < emailFooterInfo.length; i++) {
+
+    let yEmail = yFooterInfo + 130 + i * 55 + 26;  //55 differenza verticale tra una persona e la successiva, 26 distanza con la relativa mail
+    let larghezzaEmail = textWidth(emailFooterInfo[i]);
+    //verifico se il mouse si trova su una email
+    if (
+      xMouse >= xEmailFooterInfo &&
+      xMouse <= xEmailFooterInfo + larghezzaEmail &&
+      yMouse >= yEmail &&
+      yMouse <= yEmail + 25
+    ) {
+      //memorizzo l'email
+      indiceEmail = i;
+      break;
+    }
+  }
+  pop();
+  return indiceEmail;
+}
+
+//funzione per aprire la mail
+function mouseClicked() {
+  //individuo l'email su cui si clicca
+  let indiceEmail = trovaEmailFooterInfo(mouseX, mouseY);
+
+  //se trovo un'email, apro la posta elettronica. mailto è un tipo di collegamento che mi permette di fare ciò
+  if (indiceEmail !== -1) {
+    window.location.href = "mailto:" + emailFooterInfo[indiceEmail];
+  } else if (sopraLicenzaInfo()) {
+    window.open("https://creativecommons.org/licenses/by/4.0/deed.it", "_blank");
+  }
+}
+
+function sopraLicenzaInfo() {
+  push();
+  textSize(18);
+  textStyle(NORMAL);
+  let larghezzaLicenza = textWidth("(CC BY 4.0)");
+  pop();
+
+  return mouseX >= 1065 &&
+    mouseX <= 1065 + larghezzaLicenza &&
+    mouseY >= yFooterInfo + 432 &&
+    mouseY <= yFooterInfo + 452;
 }
