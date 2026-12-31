@@ -299,7 +299,7 @@ function mousePressed(){
   }
 }
 
-// box rosa
+// box colore dell'età
 function disegnaContenitoreGrafici(){
   scorrimento = scorrimento + (scorrimentoObiettivo - scorrimento) * 0.15;
 
@@ -334,7 +334,7 @@ function disegnaContenitoreGrafici(){
   disegnaFrecce();
 }
 
-// calcola lo scorrimento massimo dei box rosa
+// calcola lo scorrimento massimo dei box colorati
 function calcolaScorrimentoMassimo(){
   let larghezzaContenuto = paddingContenitore * 2 + gapBox * (larghezzaBox.length - 1);
   for(let i = 0; i < larghezzaBox.length; i++){
@@ -663,7 +663,7 @@ if(avanzamento > 1){
   avanzamento = 1;
 }
 
-  // movimento progressivo e morbido
+  // movimento progressivo e morbido 1- avanzamento alla 3^ pow eleva
   let movimento = 1 - pow(1 - avanzamento, 3);
 
   // lunghezza finale della barra in base alla percentuale
