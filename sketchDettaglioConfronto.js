@@ -13,7 +13,16 @@ let genereSelezionato1 = "UOMO";
 let genereSelezionato2 = "UOMO";
 
 let fasceEta = ["18-24", "25-34", "35-44", "45-54", "55-64", "65-74", "75+"];
-let coloriEta = ["#52B5D5", "#8383F7", "#EA336C", "#F2A8DF", "#EC612A", "#F6C543", "#54B8A0"];
+
+let coloriEta = [
+  "#52B5D5",
+  "#8383F7",
+  "#EA336C",
+  "#F2A8DF",
+  "#EC612A",
+  "#F6C543",
+  "#54B8A0"
+];
 
 let coloriEtaChiari = [
   "#C4E2EB",
@@ -30,8 +39,13 @@ let etaSelezionata2 = 3;
 
 let paddingContenitore;
 let gapBox;
+let gapInterno;
 let altezzaBox;
+
+let larghezzaCard = [];
 let larghezzaBox = [];
+
+let proporzioniBox = [0.453, 0.554, 0.453];
 
 let scorrimento = 0;
 let scorrimentoObiettivo = 0;
@@ -43,12 +57,11 @@ let spazioBarre = 8;
 
 let database;
 
-// variabili per il grafico a ciambella
+// Animazioni ciambelle
 let inizioAnimazioneCiambella1 = 0;
 let inizioAnimazioneCiambella2 = 0;
 let durataAnimazioneCiambella = 900;
 
-// nomi dei destinatari dell'aiuto
 let panoramicaCoabitazione = [
   ["Non coabitanti", "tavola_13_solo_non_coabitanti"],
   ["Coabitanti", "tavola_13_solo_coabitanti"],
@@ -58,7 +71,6 @@ let panoramicaCoabitazione = [
 let valoriPanoramica1 = [];
 let valoriPanoramica2 = [];
 
-// nomi delle tipologie di aiuto e colonne del CSV
 let tipologieAiuto = [
   ["Economico", "tavola_2_aiuto_economico"],
   ["Sanitario", "tavola_2_prestazioni_sanitarie"],
@@ -74,16 +86,13 @@ let tipologieAiuto = [
   ["Altro", "tavola_2_altro_aiuto_a_persone"]
 ];
 
-// valori delle percentuali
 let valoriAiuto1 = [];
 let valoriAiuto2 = [];
 
-// animazione grafici tipologia di aiuto
 let inizioAnimazioneAiuto1 = 0;
 let inizioAnimazioneAiuto2 = 0;
 let durataAnimazioneAiuto = 900;
 
-// destinatari dell'aiuto e colonne del CSV
 let destinatari = [
   ["Padre", "tavola_6_padre"],
   ["Madre", "tavola_6_madre"],
@@ -98,11 +107,9 @@ let destinatari = [
   ["Altro", "tavola_6_altra_persona"]
 ];
 
-// un oggetto per ogni cerchio (posizione e raggio)
 let cerchi1 = [];
 let cerchi2 = [];
 
-// variabili per forze del grafico a cerchi
 let forzaCentroX = 0.004;
 let forzaCentroY = 0.012;
 let spazioTitolo = 60;
@@ -112,73 +119,101 @@ let tempoInizioMovimento2 = 0;
 let durataMovimento = 1000;
 let raggioMinimoTesto = 36;
 
-async function setup(){
 
-  // genero una nuova combinazione di pezzi per il logo
+// --------------------------------------------------
+// SETUP
+// --------------------------------------------------
+
+async function setup() {
+
   cambiaLogo();
 
   let canvas = createCanvas(windowWidth, windowHeight - altezzaHeader);
   canvas.style('display', 'block');
 
-  // leggo genere ed età scelti nel dettaglio (se ci sono)
   let params = new URLSearchParams(window.location.search);
 
   let genereURL = params.get("genere");
-  if(generi.includes(genereURL)){
+
+  if (generi.includes(genereURL)) {
     genereSelezionato1 = genereURL;
     genereSelezionato2 = genereURL;
   }
 
   let etaURL = parseInt(params.get("eta"));
-  if(etaURL >= 0 && etaURL < fasceEta.length){
+
+  if (etaURL >= 0 && etaURL < fasceEta.length) {
     etaSelezionata1 = etaURL;
     etaSelezionata2 = etaURL;
   }
 
-  database = await loadTable("assets/DatabaseEtaGenere (1).csv", ",", "header");
+  database = await loadTable(
+    "assets/DatabaseEtaGenere (1).csv",
+    ",",
+    "header"
+  );
 
   calcolaMisure();
-  creaCerchi(cerchi1, larghezzaBox[4] - paddingContenitore * 2);
-  creaCerchi(cerchi2, larghezzaBox[5] - paddingContenitore * 2);
+
+  creaCerchi(cerchi1, larghezzaBox[4]);
+  creaCerchi(cerchi2, larghezzaBox[5]);
+
   tempoInizioMovimento1 = millis();
   tempoInizioMovimento2 = millis();
+
   inizioAnimazioneAiuto1 = millis();
   inizioAnimazioneAiuto2 = millis();
+
   inizioAnimazioneCiambella1 = millis();
   inizioAnimazioneCiambella2 = millis();
 }
 
-function draw(){
+
+// --------------------------------------------------
+// DRAW
+// --------------------------------------------------
+
+function draw() {
+
   background('#F1F1F1');
   noStroke();
 
-  // titolo
   fill('#202020');
   textFont('Instrument Sans');
   textStyle(BOLD);
   textSize(40);
   textLeading(40);
   textAlign(LEFT, TOP);
-  text("A chi viene prestato aiuto, attraverso quali attività e a quali persone?", margine + 15, 15 + scostamentoVerticale);
 
-  // sottotitolo
+  text(
+    "A chi viene prestato aiuto, attraverso quali attività e a quali persone?",
+    margine + 15,
+    15 + scostamentoVerticale
+  );
+
   fill('#3A3A3A');
   textStyle(NORMAL);
   textSize(28);
-  text("Esplora la fascia d'età e il genere selezionato.", margine + 15, 65 + scostamentoVerticale);
 
-  // etichette delle sezioni
+  text(
+    "Esplora la fascia d'età e il genere selezionato.",
+    margine + 15,
+    65 + scostamentoVerticale
+  );
+
   fill('#404040');
   textStyle(BOLD);
   textSize(20);
   textAlign(LEFT, TOP);
+
   text("01 | DESTINATARI DELL'AIUTO", margine + 15, ySezioni);
   text("02 | AIUTI A PERSONE NON COABITANTI", xSecondaSezione, ySezioni);
 
-  // posizione delle barre sopra il primo e il secondo rettangolo
   let xPrimoRettangolo = margine + paddingContenitore;
 
-  let spazioDisponibile = larghezzaBox[0] * 2 + gapBox - spazioBarre * 3;
+  let spazioDisponibile =
+    width - margine * 2 - paddingContenitore * 2 - spazioBarre * 3;
+
   let unita = spazioDisponibile / 20;
 
   let larghezzaGenere = unita * 3;
@@ -189,53 +224,99 @@ function draw(){
   let xTerzaBarra = xSecondaBarra + larghezzaEta + spazioBarre;
   let xQuartaBarra = xTerzaBarra + larghezzaGenere + spazioBarre;
 
-  // barre genere ed età del primo rettangolo
-  disegnaSelettoreGenere(xPrimaBarra, ySelettori, larghezzaGenere, genereSelezionato1);
-  disegnaSelettoreEta(xSecondaBarra, ySelettori, larghezzaEta, etaSelezionata1);
+  disegnaSelettoreGenere(
+    xPrimaBarra,
+    ySelettori,
+    larghezzaGenere,
+    genereSelezionato1
+  );
 
-  // barre genere ed età del secondo rettangolo
-  disegnaSelettoreGenere(xTerzaBarra, ySelettori, larghezzaGenere, genereSelezionato2);
-  disegnaSelettoreEta(xQuartaBarra, ySelettori, larghezzaEta, etaSelezionata2);
+  disegnaSelettoreEta(
+    xSecondaBarra,
+    ySelettori,
+    larghezzaEta,
+    etaSelezionata1
+  );
+
+  disegnaSelettoreGenere(
+    xTerzaBarra,
+    ySelettori,
+    larghezzaGenere,
+    genereSelezionato2
+  );
+
+  disegnaSelettoreEta(
+    xQuartaBarra,
+    ySelettori,
+    larghezzaEta,
+    etaSelezionata2
+  );
 
   disegnaContenitoreGrafici();
   disegnaPulsanti();
 }
 
-// ombre dei rettangoli
-function disegnaContenitore(x, y, larghezza, altezza, raggio){
+
+// --------------------------------------------------
+// CONTENITORI
+// --------------------------------------------------
+
+function disegnaContenitore(x, y, larghezza, altezza, raggio) {
+
   drawingContext.shadowOffsetX = 4;
   drawingContext.shadowOffsetY = 4;
   drawingContext.shadowBlur = 16;
   drawingContext.shadowColor = '#AEAEC0';
 
-  // rettangoli bianchi
   fill('#FFFFFF');
   noStroke();
+
   rect(x, y, larghezza, altezza, raggio);
 
-  // disattiva l'ombra per le altre forme dopo
   drawingContext.shadowColor = 'transparent';
 }
 
-// bottoni genere
-function disegnaSelettoreGenere(x, y, larghezza, genereSelezionato){
-  disegnaContenitore(x, y, larghezza, altezzaSelettore, altezzaSelettore / 2);
+
+// --------------------------------------------------
+// SELETTORI
+// --------------------------------------------------
+
+function disegnaSelettoreGenere(x, y, larghezza, genereSelezionato) {
+
+  disegnaContenitore(
+    x,
+    y,
+    larghezza,
+    altezzaSelettore,
+    altezzaSelettore / 2
+  );
 
   let larghezzaPillola = larghezza / generi.length;
 
-  for(let i = 0; i < generi.length; i++){
+  for (let i = 0; i < generi.length; i++) {
+
     let posX = x + i * larghezzaPillola;
 
-    // fascia bianca di base
     fill('#FFFFFF');
     rect(posX, y, larghezzaPillola, altezzaSelettore, altezzaSelettore / 2);
 
-    if(genereSelezionato == generi[i]){
+    if (genereSelezionato == generi[i]) {
+
       fill('#1E1E1E');
-      rect(posX + 3, y + 3, larghezzaPillola - 6, altezzaSelettore - 6, (altezzaSelettore - 6) / 2);
+
+      rect(
+        posX + 3,
+        y + 3,
+        larghezzaPillola - 6,
+        altezzaSelettore - 6,
+        (altezzaSelettore - 6) / 2
+      );
+
       fill('#FFFFFF');
       textStyle(BOLD);
-    }else{
+
+    } else {
+
       fill('#1E1E1E');
       textStyle(NORMAL);
     }
@@ -246,39 +327,70 @@ function disegnaSelettoreGenere(x, y, larghezza, genereSelezionato){
   }
 }
 
-// bottoni età
-function disegnaSelettoreEta(x, y, larghezza, etaSelezionata){
-  disegnaContenitore(x, y, larghezza, altezzaSelettore, altezzaSelettore / 2);
+
+function disegnaSelettoreEta(x, y, larghezza, etaSelezionata) {
+
+  disegnaContenitore(
+    x,
+    y,
+    larghezza,
+    altezzaSelettore,
+    altezzaSelettore / 2
+  );
 
   let larghezzaPillola = larghezza / fasceEta.length;
 
-  for(let i = 0; i < fasceEta.length; i++){
+  for (let i = 0; i < fasceEta.length; i++) {
+
     let posX = x + i * larghezzaPillola;
 
-    // fascia bianca di base
     fill('#FFFFFF');
     rect(posX, y, larghezzaPillola, altezzaSelettore, altezzaSelettore / 2);
 
-    if(etaSelezionata == i){
+    if (etaSelezionata == i) {
+
       fill(coloriEta[i]);
-      rect(posX + 3, y + 3, larghezzaPillola - 6, altezzaSelettore - 6, (altezzaSelettore - 6) / 2);
+
+      rect(
+        posX + 3,
+        y + 3,
+        larghezzaPillola - 6,
+        altezzaSelettore - 6,
+        (altezzaSelettore - 6) / 2
+      );
+
       fill('#FFFFFF');
       textStyle(BOLD);
-    }else{
+
+    } else {
+
       fill('#1E1E1E');
       textStyle(NORMAL);
     }
 
     textSize(12);
     textAlign(CENTER, CENTER);
-    text(fasceEta[i], posX + larghezzaPillola / 2, y + altezzaSelettore / 2);
+
+    text(
+      fasceEta[i],
+      posX + larghezzaPillola / 2,
+      y + altezzaSelettore / 2
+    );
   }
 }
 
-function mousePressed(){
+
+// --------------------------------------------------
+// CLICK
+// --------------------------------------------------
+
+function mousePressed() {
+
   let xPrimoRettangolo = margine + paddingContenitore;
 
-  let spazioDisponibile = larghezzaBox[0] * 2 + gapBox - spazioBarre * 3;
+  let spazioDisponibile =
+    width - margine * 2 - paddingContenitore * 2 - spazioBarre * 3;
+
   let unita = spazioDisponibile / 20;
 
   let larghezzaGenere = unita * 3;
@@ -289,155 +401,393 @@ function mousePressed(){
   let xTerzaBarra = xSecondaBarra + larghezzaEta + spazioBarre;
   let xQuartaBarra = xTerzaBarra + larghezzaGenere + spazioBarre;
 
-  // click barre genere ed età
-  if(mouseY >= ySelettori && mouseY <= ySelettori + altezzaSelettore){
+  if (mouseY >= ySelettori && mouseY <= ySelettori + altezzaSelettore) {
 
-    // prima barra (genere)
-    if(mouseX >= xPrimaBarra && mouseX < xPrimaBarra + larghezzaGenere){
-      let indice = floor((mouseX - xPrimaBarra) / (larghezzaGenere / generi.length));
+    if (mouseX >= xPrimaBarra && mouseX < xPrimaBarra + larghezzaGenere) {
+
+      let indice = floor(
+        (mouseX - xPrimaBarra) / (larghezzaGenere / generi.length)
+      );
+
       genereSelezionato1 = generi[indice];
+
       inizioAnimazioneAiuto1 = millis();
       tempoInizioMovimento1 = millis();
       inizioAnimazioneCiambella1 = millis();
     }
 
-    // seconda barra (età)
-    if(mouseX >= xSecondaBarra && mouseX < xSecondaBarra + larghezzaEta){
-      let indice = floor((mouseX - xSecondaBarra) / (larghezzaEta / fasceEta.length));
+    if (mouseX >= xSecondaBarra && mouseX < xSecondaBarra + larghezzaEta) {
+
+      let indice = floor(
+        (mouseX - xSecondaBarra) / (larghezzaEta / fasceEta.length)
+      );
+
       etaSelezionata1 = indice;
+
       inizioAnimazioneAiuto1 = millis();
       tempoInizioMovimento1 = millis();
       inizioAnimazioneCiambella1 = millis();
     }
 
-    // terza barra (genere)
-    if(mouseX >= xTerzaBarra && mouseX < xTerzaBarra + larghezzaGenere){
-      let indice = floor((mouseX - xTerzaBarra) / (larghezzaGenere / generi.length));
+    if (mouseX >= xTerzaBarra && mouseX < xTerzaBarra + larghezzaGenere) {
+
+      let indice = floor(
+        (mouseX - xTerzaBarra) / (larghezzaGenere / generi.length)
+      );
+
       genereSelezionato2 = generi[indice];
+
       inizioAnimazioneAiuto2 = millis();
       tempoInizioMovimento2 = millis();
       inizioAnimazioneCiambella2 = millis();
     }
 
-    // quarta barra (età)
-    if(mouseX >= xQuartaBarra && mouseX < xQuartaBarra + larghezzaEta){
-      let indice = floor((mouseX - xQuartaBarra) / (larghezzaEta / fasceEta.length));
+    if (mouseX >= xQuartaBarra && mouseX < xQuartaBarra + larghezzaEta) {
+
+      let indice = floor(
+        (mouseX - xQuartaBarra) / (larghezzaEta / fasceEta.length)
+      );
+
       etaSelezionata2 = indice;
+
       inizioAnimazioneAiuto2 = millis();
       tempoInizioMovimento2 = millis();
       inizioAnimazioneCiambella2 = millis();
     }
   }
 
-  // click sulle frecce
-  let yFreccia = yContenitore + (altezzaBox + paddingContenitore * 2) / 2;
+  // Frecce di scorrimento
 
-  // larghezza dello spostamento di una coppia per passare a quella successiva
-  let spostamento = (larghezzaBox[0] + gapBox) * 2;
+  let yFreccia =
+    yContenitore + (altezzaBox + paddingContenitore * 2) / 2;
 
-  // click sulla freccia destra
-  if(dist(mouseX, mouseY, width - margine - 40, yFreccia) < raggioFreccia){
-    if(scorrimentoObiettivo < calcolaScorrimentoMassimo()){
-      scorrimentoObiettivo += spostamento; // aumenta la distanza, i rettangoli vanno verso sinistra
-      scorrimentoObiettivo = min(scorrimentoObiettivo, calcolaScorrimentoMassimo()); // evita di superare il limite
+  let scorrimentoMassimo = calcolaScorrimentoMassimo();
 
-      // riavvia l'animazione dei grafici dell'aiuto
+  // Freccia destra
+
+  if (
+    mouseX >= width - margine - 60 &&
+    mouseX <= width - margine - 20 &&
+    mouseY >= yFreccia - raggioFreccia &&
+    mouseY <= yFreccia + raggioFreccia
+  ) {
+
+    if (scorrimentoObiettivo < scorrimentoMassimo) {
+
+      scorrimentoObiettivo = scorrimentoMassimo;
+
       inizioAnimazioneAiuto1 = millis();
       inizioAnimazioneAiuto2 = millis();
     }
   }
 
-  // click sulla freccia sinistra
-  if(dist(mouseX, mouseY, margine + 40, yFreccia) < raggioFreccia){
-    if(scorrimentoObiettivo > 0){
-      scorrimentoObiettivo -= spostamento; // diminuisce la distanza, i rettangoli vanno verso destra
-      scorrimentoObiettivo = max(scorrimentoObiettivo, 0);
+  // Freccia sinistra
+
+  if (
+    mouseX >= margine + 20 &&
+    mouseX <= margine + 60 &&
+    mouseY >= yFreccia - raggioFreccia &&
+    mouseY <= yFreccia + raggioFreccia
+  ) {
+
+    if (scorrimentoObiettivo > 0) {
+
+      scorrimentoObiettivo = 0;
+
+      inizioAnimazioneAiuto1 = millis();
+      inizioAnimazioneAiuto2 = millis();
     }
   }
 
-  // click sui pulsanti in alto
+  // Pulsante torna al dettaglio
+
   let yPulsanti = calcolaYPulsanti();
   let xPulsante = width - margine - larghezzaPulsante;
 
-  if(mouseSuPulsante(xPulsante, yPulsanti)){
+  if (mouseSuPulsante(xPulsante, yPulsanti)) {
     window.location.href = "dettaglio.html";
   }
 }
 
-// disegna i rettangoli con i contenitori colorati
-function disegnaContenitoreGrafici(){
-  // scorrimento graduale verso l'obiettivo
+
+// CONTENITORE GRAFICI
+
+
+function disegnaContenitoreGrafici() {
+
   scorrimento = lerp(scorrimento, scorrimentoObiettivo, 0.15);
 
-  // posizione iniziale del primo rettangolo
-  let x = margine + paddingContenitore - scorrimento;
+  let area = calcolaAreaContenitore();
 
-  // disegna i sei rettangoli bianchi con ombra
-  for(let i = 0; i < larghezzaBox.length; i++){
-    disegnaContenitore(x, yContenitore, larghezzaBox[i], altezzaBox + paddingContenitore * 2, 24);
+  // Contenitore bianco esterno
 
-    // posizione del rettangolo successivo
-    x += larghezzaBox[i] + gapBox;
-  }
+  disegnaContenitore(
+    area.x,
+    yContenitore,
+    area.larghezza,
+    altezzaBox + paddingContenitore * 2,
+    24
+  );
 
-  // limita i rettangoli interni all'area del contenitore
   drawingContext.save();
+
   drawingContext.beginPath();
-  drawingContext.roundRect(margine, yContenitore, width - margine * 2, altezzaBox + paddingContenitore * 2, 24);
+
+  drawingContext.roundRect(
+    margine,
+    yContenitore,
+    width - margine * 2,
+    altezzaBox + paddingContenitore * 2,
+    24
+  );
+
   drawingContext.clip();
 
-  // ripristina la posizione iniziale
-  x = margine + paddingContenitore - scorrimento;
+  // Le tre card esterne, ciascuna con un unico sfondo.
 
-  // disegna i sei rettangoli colorati interni
-  for(let i = 0; i < larghezzaBox.length; i++){
-    if(i % 2 == 0){
-      fill(coloriEtaChiari[etaSelezionata1]);
-    }else{
-      fill(coloriEtaChiari[etaSelezionata2]);
-    }
+  for (let i = 0; i < 3; i++) {
+  let x = calcolaXCardEsterna(i);
+  let y = yContenitore + paddingContenitore;
 
+  let colore1 = lerpColor(
+    color(coloriEta[etaSelezionata1]),
+    color("#FFFFFF"),
+    0.82
+  );
+
+  let colore2 = lerpColor(
+    color(coloriEta[etaSelezionata2]),
+    color("#FFFFFF"),
+    0.82
+  );
+
+  let gradiente = drawingContext.createLinearGradient(
+    x,
+    y,
+    x + larghezzaCard[i],
+    y
+  );
+
+  gradiente.addColorStop(0, colore1.toString());
+  gradiente.addColorStop(1, colore2.toString());
+
+  drawingContext.fillStyle = gradiente;
+  drawingContext.beginPath();
+  drawingContext.roundRect(
+  x,
+  y,
+  larghezzaCard[i],
+  altezzaBox,
+  24
+);
+  drawingContext.fill();
+}
+
+  // Un solo titolo per ogni card.
+
+let titoliCard = [
+  "01 | Panoramica destinatari dell’aiuto",
+  "02 | Tipologie di aiuto a persone non coabitanti",
+  "03 | Relazione con i destinatari non coabitanti"
+];
+
+  for (let i = 0; i < 3; i++) {
+
+    let x = calcolaXCardEsterna(i);
+
+    fill("#1E1E1E");
     noStroke();
-    rect(x + paddingContenitore, yContenitore + paddingContenitore, larghezzaBox[i] - paddingContenitore * 2, altezzaBox, 20);
 
-    // posizione del rettangolo successivo
-    x += larghezzaBox[i] + gapBox;
+    textFont("Instrument Sans");
+    textStyle(BOLD);
+    textSize(20);
+    textAlign(LEFT, TOP);
+
+    text(
+      titoliCard[i],
+      x + 30,
+      yContenitore + paddingContenitore + 22
+    );
   }
 
   drawingContext.restore();
 
-  // prima coppia: panoramica
-  disegnaGraficoPanoramicaConfronto(0, genereSelezionato1, etaSelezionata1, valoriPanoramica1);
-  disegnaGraficoPanoramicaConfronto(1, genereSelezionato2, etaSelezionata2, valoriPanoramica2);
+  // CARD 1: destinatari dell'aiuto.
 
-  // seconda coppia: tipologia di aiuto
-  disegnaGraficoTipologiaAiutoConfronto(2, genereSelezionato1, etaSelezionata1, valoriAiuto1);
-  disegnaGraficoTipologiaAiutoConfronto(3, genereSelezionato2, etaSelezionata2, valoriAiuto2);
+  disegnaGraficoPanoramicaConfronto(
+    0,
+    genereSelezionato1,
+    etaSelezionata1,
+    valoriPanoramica1
+  );
 
-  // terza coppia: relazione con i destinatari
-  disegnaGraficoRelazioneConfronto(4, genereSelezionato1, etaSelezionata1, cerchi1, tempoInizioMovimento1);
-  disegnaGraficoRelazioneConfronto(5, genereSelezionato2, etaSelezionata2, cerchi2, tempoInizioMovimento2);
+  disegnaGraficoPanoramicaConfronto(
+    1,
+    genereSelezionato2,
+    etaSelezionata2,
+    valoriPanoramica2
+  );
+
+  // CARD 2: tipologia di aiuto.
+
+  disegnaGraficoTipologiaAiutoConfronto();
+
+  // CARD 3: relazione con i destinatari.
+
+  disegnaGraficoRelazioneConfronto(
+    4,
+    genereSelezionato1,
+    etaSelezionata1,
+    cerchi1,
+    tempoInizioMovimento1
+  );
+
+  disegnaGraficoRelazioneConfronto(
+    5,
+    genereSelezionato2,
+    etaSelezionata2,
+    cerchi2,
+    tempoInizioMovimento2
+  );
 
   disegnaFrecce();
 }
 
-// calcola lo scorrimento massimo dei box
-function calcolaScorrimentoMassimo(){
-  let larghezzaContenuto = paddingContenitore * 2 + gapBox * (larghezzaBox.length - 1);
-  for(let i = 0; i < larghezzaBox.length; i++){
-    larghezzaContenuto += larghezzaBox[i];
+
+
+// POSIZIONI E MISURE DELLE CARD
+
+function calcolaMisure() {
+
+
+
+  paddingContenitore = width * 0.01;
+  gapBox = width * 0.01;
+  gapInterno = width * 0.008;
+
+  let fondoContenitore = 815;
+
+  altezzaBox =
+    fondoContenitore - yContenitore - paddingContenitore * 2;
+
+  altezzaBox = max(altezzaBox, 150);
+
+  // Larghezza delle tre card esterne.
+
+  for (let i = 0; i < 3; i++) {
+    larghezzaCard[i] = width * proporzioniBox[i];
   }
+
+  // Ogni card contiene due grafici affiancati.
+
+  for (let i = 0; i < 3; i++) {
+
+    let larghezzaInterna =
+      (larghezzaCard[i] - paddingContenitore * 2 - gapInterno) / 2;
+
+    larghezzaBox[i * 2] = larghezzaInterna;
+    larghezzaBox[i * 2 + 1] = larghezzaInterna;
+  }
+}
+
+
+// Posizione della card esterna.
+
+function calcolaXCardEsterna(indiceCard) {
+
+  let x = margine + paddingContenitore - scorrimento;
+
+  for (let i = 0; i < indiceCard; i++) {
+    x += larghezzaCard[i] + gapBox;
+  }
+
+  return x;
+}
+
+
+// Posizione dei sei grafici interni.
+
+function calcolaXCardConfronto(indiceBox) {
+
+  let indiceCard = floor(indiceBox / 2);
+  let posizioneInterna = indiceBox % 2;
+
+  let x = calcolaXCardEsterna(indiceCard);
+
+  x += paddingContenitore;
+
+  if (posizioneInterna == 1) {
+    x += larghezzaBox[indiceBox - 1] + gapInterno;
+  }
+
+  return x;
+}
+
+
+// Scorrimento massimo.
+
+function calcolaScorrimentoMassimo() {
+
+  let larghezzaContenuto = paddingContenitore * 2;
+
+  for (let i = 0; i < 3; i++) {
+
+    larghezzaContenuto += larghezzaCard[i];
+
+    if (i < 2) {
+      larghezzaContenuto += gapBox;
+    }
+  }
+
   let larghezzaContenitore = width - margine * 2;
+
   return max(0, larghezzaContenuto - larghezzaContenitore);
 }
 
-// frecce tonde
+
+// Estensione progressiva del contenitore bianco.
+
+function calcolaAreaContenitore() {
+
+  let larghezzaNormale = width - margine * 2;
+  let scorrimentoMassimo = calcolaScorrimentoMassimo();
+
+  if (scorrimentoMassimo == 0) {
+    return {
+      x: margine,
+      larghezza: larghezzaNormale
+    };
+  }
+
+  let progresso = constrain(
+    scorrimento / scorrimentoMassimo,
+    0,
+    1
+  );
+
+  let estensione = margine + 60;
+
+  let sinistra = margine - estensione * progresso;
+
+  let destra =
+    width - margine + estensione * (1 - progresso);
+
+  return {
+    x: sinistra,
+    larghezza: destra - sinistra
+  };
+}
+
+
+
+// FRECCE
+
+
 function disegnaFrecciaTonda(x, y, verso){
   drawingContext.shadowOffsetX = 3;
   drawingContext.shadowOffsetY = 3;
   drawingContext.shadowBlur = 10;
   drawingContext.shadowColor = '#AEAEC0';
-
   fill('#F1F1F1');
   noStroke();
   ellipse(x, y, raggioFreccia * 2, raggioFreccia * 2);
@@ -450,355 +800,532 @@ function disegnaFrecciaTonda(x, y, verso){
   line(x + 3 * verso, y, x - 3 * verso, y + 6);
   noStroke();
 }
-
-// controllo posizione frecce
+// freccia tonda a sinistra
 function disegnaFrecce(){
-  // posizione verticale frecce
+  if(calcolaScorrimentoMassimo() == 0){
+    return;
+  }
+
   let y = yContenitore + (altezzaBox + paddingContenitore * 2) / 2;
 
-  if(scorrimentoObiettivo < calcolaScorrimentoMassimo()){
+  if(scorrimentoObiettivo == 0){
     disegnaFrecciaTonda(width - margine - 40, y, 1);
-  }
-  if(scorrimentoObiettivo > 0){
+  }else{
     disegnaFrecciaTonda(margine + 40, y, -1);
   }
 }
 
-function calcolaMisure(){
-  paddingContenitore = width * 0.01;
-  gapBox = width * 0.01;
 
-  let fondoContenitore = 815;
-  altezzaBox = fondoContenitore - yContenitore - paddingContenitore * 2;
-  altezzaBox = max(altezzaBox, 150);
+// PULSANTI
 
-  let larghezzaContenitore = width - margine * 2;
-  let larghezzaRettangolo = (larghezzaContenitore - paddingContenitore * 2 - gapBox) / 2;
 
-  // assegna la stessa larghezza a tutte e 6 le card
-  for(let i = 0; i < 6; i++){
-    larghezzaBox[i] = larghezzaRettangolo;
-  }
-}
-
-// posizione verticale dei pulsanti
-function calcolaYPulsanti(){
+function calcolaYPulsanti() {
   return ySelettori - altezzaSelettore - 25;
 }
 
-function disegnaPulsante(testo, x, y, verso){
+
+function disegnaPulsante(testo, x, y, verso) {
+
   let hover = mouseSuPulsante(x, y);
 
-  disegnaContenitore(x, y, larghezzaPulsante, altezzaSelettore, altezzaSelettore / 2);
+  disegnaContenitore(
+    x,
+    y,
+    larghezzaPulsante,
+    altezzaSelettore,
+    altezzaSelettore / 2
+  );
 
-  // fascia bianca di base
   fill('#FFFFFF');
   noStroke();
-  rect(x, y, larghezzaPulsante, altezzaSelettore, altezzaSelettore / 2);
 
-  if(hover){
+  rect(
+    x,
+    y,
+    larghezzaPulsante,
+    altezzaSelettore,
+    altezzaSelettore / 2
+  );
+
+  if (hover) {
+
     fill('#1E1E1E');
-    rect(x + 3, y + 3, larghezzaPulsante - 6, altezzaSelettore - 6, (altezzaSelettore - 6) / 2);
+
+    rect(
+      x + 3,
+      y + 3,
+      larghezzaPulsante - 6,
+      altezzaSelettore - 6,
+      (altezzaSelettore - 6) / 2
+    );
   }
 
-  let coloreTesto = '#1E1E1E';
-  if(hover){
-    coloreTesto = '#FFFFFF';
-  }
+  let coloreTesto = hover ? '#FFFFFF' : '#1E1E1E';
 
   fill(coloreTesto);
   noStroke();
+
   textStyle(BOLD);
   textSize(12);
   textAlign(CENTER, CENTER);
 
   let xFreccetta;
-  if(verso == -1){
+
+  if (verso == -1) {
+
     xFreccetta = x + 20;
-    text(testo, x + larghezzaPulsante / 2 + 10, y + altezzaSelettore / 2);
-  }else{
+
+    text(
+      testo,
+      x + larghezzaPulsante / 2 + 10,
+      y + altezzaSelettore / 2
+    );
+
+  } else {
+
     xFreccetta = x + larghezzaPulsante - 20;
-    text(testo, x + larghezzaPulsante / 2 - 10, y + altezzaSelettore / 2);
+
+    text(
+      testo,
+      x + larghezzaPulsante / 2 - 10,
+      y + altezzaSelettore / 2
+    );
   }
 
   let yFreccetta = y + altezzaSelettore / 2;
+
   stroke(coloreTesto);
   strokeWeight(1.5);
   noFill();
-  line(xFreccetta - 3 * verso, yFreccetta - 5, xFreccetta + 3 * verso, yFreccetta);
-  line(xFreccetta + 3 * verso, yFreccetta, xFreccetta - 3 * verso, yFreccetta + 5);
+
+  line(
+    xFreccetta - 3 * verso,
+    yFreccetta - 5,
+    xFreccetta + 3 * verso,
+    yFreccetta
+  );
+
+  line(
+    xFreccetta + 3 * verso,
+    yFreccetta,
+    xFreccetta - 3 * verso,
+    yFreccetta + 5
+  );
+
   noStroke();
 }
 
-// pulsante torna al dettaglio
-function disegnaPulsanti(){
+
+function disegnaPulsanti() {
+
   let y = calcolaYPulsanti();
   let xIndietro = width - margine - larghezzaPulsante;
 
-  disegnaPulsante("TORNA AL DETTAGLIO", xIndietro, y, -1);
+  disegnaPulsante(
+    "TORNA AL DETTAGLIO",
+    xIndietro,
+    y,
+    -1
+  );
 
-  if(mouseSuPulsante(xIndietro, y)){
+  if (mouseSuPulsante(xIndietro, y)) {
     cursor(HAND);
-  }else{
+  } else {
     cursor(ARROW);
   }
 }
 
-function mouseSuPulsante(x, y){
-  return mouseX >= x && mouseX <= x + larghezzaPulsante &&
-         mouseY >= y && mouseY <= y + altezzaSelettore;
+
+function mouseSuPulsante(x, y) {
+
+  return mouseX >= x &&
+    mouseX <= x + larghezzaPulsante &&
+    mouseY >= y &&
+    mouseY <= y + altezzaSelettore;
 }
 
-function calcolaXCardConfronto(indiceBox){
-  let xCard = margine + paddingContenitore - scorrimento;
 
-  for(let k = 0; k < indiceBox; k++){
-    xCard += larghezzaBox[k] + gapBox;
-  }
 
-  return xCard;
-}
+// GRAFICO 1: PANORAMICA
 
-function disegnaGraficoPanoramicaConfronto(indiceBox, genereSelezionato, etaSelezionata, valori){
-  leggiDatiConfronto(genereSelezionato, etaSelezionata, panoramicaCoabitazione, valori);
 
-  if(valori.length < 3){
+function disegnaGraficoPanoramicaConfronto(
+  indiceBox,
+  genereSelezionato,
+  etaSelezionata,
+  valori
+) {
+
+  leggiDatiConfronto(
+    genereSelezionato,
+    etaSelezionata,
+    panoramicaCoabitazione,
+    valori
+  );
+
+  if (valori.length < 3) {
     return;
   }
 
-  let xCard = calcolaXCardConfronto(indiceBox);
-  let xBox = xCard + paddingContenitore;
+  let xBox = calcolaXCardConfronto(indiceBox);
   let yBox = yContenitore + paddingContenitore;
-  let larghezza = larghezzaBox[indiceBox] - paddingContenitore * 2;
-  let altezza = altezzaBox - paddingContenitore;
 
-  // taglio il disegno all'interno del box
+  let larghezza = larghezzaBox[indiceBox];
+  let altezza = altezzaBox;
+
   drawingContext.save();
+
   drawingContext.beginPath();
-  drawingContext.roundRect(xBox, yBox, larghezza, altezza, 20);
+
+  drawingContext.roundRect(
+    xBox,
+    yBox,
+    larghezza,
+    altezza,
+    20
+  );
+
   drawingContext.clip();
 
   noStroke();
   textFont("Instrument Sans");
 
-  // titolo del grafico
-  fill("#1E1E1E");
-  textStyle(BOLD);
-  textSize(20);
-  textAlign(LEFT, TOP);
-  text("01 |  Destinatari dell'aiuto", xBox + 22, yBox + 22);
-
-  // colori degli spicchi a partire dalla fascia d'età
   let coloreNonCoabitanti = coloriEta[etaSelezionata];
   let coloreCoabitanti = schiarisciColore(coloreNonCoabitanti, 0.3);
   let coloreEntrambi = schiarisciColore(coloreNonCoabitanti, 0.5);
-  let coloriSpicchi = [coloreNonCoabitanti, coloreCoabitanti, coloreEntrambi];
 
-  // area verticale disponibile sotto il titolo
-  let yInizioContenuto = yBox + 52;
-  let altezzaContenuto = (yBox + altezza - 16) - yInizioContenuto;
+  let coloriSpicchi = [
+    coloreNonCoabitanti,
+    coloreCoabitanti,
+    coloreEntrambi
+  ];
+
+  let yInizioContenuto = yBox + 65;
+  let altezzaContenuto = altezza - 85;
   let centroVerticale = yInizioContenuto + altezzaContenuto / 2;
 
-  // scritte della legenda
-  let margineInterno = 22;
-  let gapLaterale = 14;
-  let larghezzaLegenda = min(205, larghezza * 0.46);
-  let larghezzaAreaCiambella = max(50, larghezza - margineInterno * 2 - larghezzaLegenda - gapLaterale);
+  let margineInterno = 18;
+  let gapLaterale = 8;
 
-  let xLegenda = xBox + 22;
+  let larghezzaLegenda = min(150, larghezza * 0.48);
+
+  let larghezzaAreaCiambella = max(
+    40,
+    larghezza - margineInterno * 2 - larghezzaLegenda - gapLaterale
+  );
+
+  let xLegenda = xBox + margineInterno;
   let xFineLegenda = xLegenda + larghezzaLegenda;
+
   let spazioRiga = 50;
   let altezzaBloccoTesti = panoramicaCoabitazione.length * spazioRiga;
-  let yInizioTesti = centroVerticale - altezzaBloccoTesti / 2;
 
-  for(let i = 0; i < panoramicaCoabitazione.length; i++){
+  let yInizioTesti =
+    centroVerticale - altezzaBloccoTesti / 2;
+
+  for (let i = 0; i < panoramicaCoabitazione.length; i++) {
+
     let yRiga = yInizioTesti + i * spazioRiga;
 
     fill(coloriSpicchi[i]);
-    ellipse(xLegenda + 10, yRiga + 14, 22, 22);
+    ellipse(xLegenda + 8, yRiga + 14, 18, 18);
 
     fill("#303030");
     textStyle(NORMAL);
-    textSize(18);
+    textSize(15);
     textAlign(LEFT, CENTER);
-    text(panoramicaCoabitazione[i][0], xLegenda + 30, yRiga + 14);
+
+    text(
+      panoramicaCoabitazione[i][0],
+      xLegenda + 22,
+      yRiga + 14
+    );
 
     fill("#1E1E1E");
     textStyle(BOLD);
-    textSize(18);
+    textSize(15);
     textAlign(RIGHT, CENTER);
-    text(round(valori[i]) + "%", xFineLegenda, yRiga + 14);
+
+    text(
+      round(valori[i]) + "%",
+      xFineLegenda,
+      yRiga + 14
+    );
   }
 
-  // calcolo del totale per gli angoli della ciambella
   let totale = 0;
-  for(let i = 0; i < valori.length; i++){
-    totale = totale + valori[i];
+
+  for (let i = 0; i < valori.length; i++) {
+    totale += valori[i];
   }
-  if(totale == 0){
+
+  if (totale == 0) {
     totale = 100;
   }
 
-  // dimensione e centro della ciambella a destra
-  let diametro = min(larghezzaAreaCiambella - 4, altezzaContenuto - 8, 300);
+  let diametro = min(
+    larghezzaAreaCiambella - 4,
+    altezzaContenuto - 8,
+    220
+  );
+
   diametro = max(diametro, 36);
 
   let xAreaCiambella = xFineLegenda + gapLaterale;
-  let centroX = xAreaCiambella + larghezzaAreaCiambella / 2 + 20;
+
+  let centroX =
+    xAreaCiambella + larghezzaAreaCiambella / 2;
+
   let centroY = centroVerticale + 12;
 
-  // scelgo il timer della prima o della seconda card
   let inizioAnimazione;
 
-  if(indiceBox == 0){
+  if (indiceBox == 0) {
     inizioAnimazione = inizioAnimazioneCiambella1;
-  }else{
+  } else {
     inizioAnimazione = inizioAnimazioneCiambella2;
   }
 
-  // svolgimento dell'animazione
-  let avanzamento = constrain((millis() - inizioAnimazione) / durataAnimazioneCiambella, 0, 1);
+  let avanzamento = constrain(
+    (millis() - inizioAnimazione) / durataAnimazioneCiambella,
+    0,
+    1
+  );
 
-  let movimento = avanzamento;
-
-  // disegno progressivamente gli spicchi
   let angoloInizio = -HALF_PI;
 
-  for(let i = 0; i < valori.length; i++){
+  for (let i = 0; i < valori.length; i++) {
+
     let ampiezza = (valori[i] / totale) * TWO_PI;
-    let ampiezzaAnimata = ampiezza * movimento;
+    let ampiezzaAnimata = ampiezza * avanzamento;
 
     fill(coloriSpicchi[i]);
 
-    arc(centroX, centroY, diametro, diametro, angoloInizio, angoloInizio + ampiezzaAnimata, PIE);
-    angoloInizio = angoloInizio + ampiezza;
+    arc(
+      centroX,
+      centroY,
+      diametro,
+      diametro,
+      angoloInizio,
+      angoloInizio + ampiezzaAnimata,
+      PIE
+    );
+
+    angoloInizio += ampiezza;
   }
 
-  // cerchio centrale per creare il foro della ciambella
-  fill(coloriEtaChiari[etaSelezionata]);
-  ellipse(centroX, centroY, diametro * 0.55, diametro * 0.55);
+  // Il foro della ciambella riprende lo sfondo bianco unico della card.
+
+  fill("#FFFFFF");
+
+  ellipse(
+    centroX,
+    centroY,
+    diametro * 0.55,
+    diametro * 0.55
+  );
 
   drawingContext.restore();
 }
 
-function disegnaGraficoTipologiaAiutoConfronto(indiceBox, genereSelezionato, etaSelezionata, valori){
-  leggiDatiConfronto(genereSelezionato, etaSelezionata, tipologieAiuto, valori);
 
-  if(valori.length < 12){
+
+// GRAFICO 2: TIPOLOGIA DI AIUTO
+
+
+function disegnaGraficoTipologiaAiutoConfronto() {
+
+  // Legge i dati dei due confronti.
+
+  leggiDatiConfronto(
+    genereSelezionato1,
+    etaSelezionata1,
+    tipologieAiuto,
+    valoriAiuto1
+  );
+
+  leggiDatiConfronto(
+    genereSelezionato2,
+    etaSelezionata2,
+    tipologieAiuto,
+    valoriAiuto2
+  );
+
+  if (valoriAiuto1.length < 12 || valoriAiuto2.length < 12) {
     return;
   }
 
-  let xCard = calcolaXCardConfronto(indiceBox);
-  let xBox = xCard + paddingContenitore;
-  let yBox = yContenitore + paddingContenitore;
-  let larghezza = larghezzaBox[indiceBox] - paddingContenitore * 2;
-  let altezza = altezzaBox - paddingContenitore;
+  // Posizione dell'intera seconda card.
 
-  // taglio il disegno all'interno del box
+  let xBox = calcolaXCardEsterna(1);
+  let yBox = yContenitore + paddingContenitore;
+
+  let larghezza = larghezzaCard[1];
+  let altezza = altezzaBox;
+
   drawingContext.save();
+
   drawingContext.beginPath();
-  drawingContext.roundRect(xBox, yBox, larghezza, altezza, 20);
+
+  drawingContext.roundRect(
+    xBox,
+    yBox,
+    larghezza,
+    altezza,
+    20
+  );
+
   drawingContext.clip();
 
   noStroke();
   textFont("Instrument Sans");
 
-  // titolo del grafico
-  fill("#1E1E1E");
-  textStyle(BOLD);
-  textSize(20);
-  textAlign(LEFT, TOP);
-  text("02 |  Tipologia di aiuto", xBox + 22, yBox + 22);
+  // Dimensioni e posizione delle barre.
 
-  // dimensioni delle due colonne
-  let larghezzaColonna = (larghezza - 48) / 2;
+  let xEtichette = xBox + 30;
 
-  // distanza verticale tra le tipologie
-  let altezzaRiga = (altezza - 75) / 6;
+  let centro = xBox + larghezza * 0.64;
 
-  // disegno le 12 tipologie
-  for(let i = 0; i < 12; i++){
+  let larghezzaBarra = larghezza * 0.54;
+  let altezzaBarra = 18;
 
-    // stabilisco in quale colonna disegnare
-    let colonna = 0;
-    let indice = i;
+  let inizioBarra = centro - larghezzaBarra / 2;
 
-    if(i >= 6){
-      colonna = 1;
-      indice = i - 6;
-    }
+  let altezzaRiga = (altezza - 100) / 12;
 
-    let x = xBox + 22 + colonna * (larghezzaColonna + 16);
-    let y = yBox + 55 + indice * altezzaRiga;
 
-    // nome della tipologia
-    fill("#303030");
+  // Disegna le dodici categorie.
+
+  for (let i = 0; i < 12; i++) {
+
+    let y = yBox + 65 + i * altezzaRiga;
+
+    let yBarra = y + 9;
+
+    // Nome della categoria.
+
+    fill("#252525");
+
     textStyle(NORMAL);
-    textSize(18);
-    textAlign(LEFT, TOP);
-    text(tipologieAiuto[i][0], x, y);
+    textSize(15);
+    textAlign(LEFT, CENTER);
 
-    // dimensioni della barra
-    let larghezzaBarra = larghezzaColonna - 68;
-    let altezzaBarra = 10;
-    let yBarra = y + 24;
+    text(
+      tipologieAiuto[i][0],
+      xEtichette,
+      yBarra + altezzaBarra / 2
+    );
 
-    // barra di sfondo bianca
+    // Barra di sfondo bianca.
+
     noStroke();
     fill("#FFFFFF");
-    rect(x, yBarra, larghezzaBarra, altezzaBarra, 10);
 
-    // animazione progressiva delle barre
-    let inizioAnimazione;
+    rect(
+      inizioBarra,
+      yBarra,
+      larghezzaBarra,
+      altezzaBarra,
+      12
+    );
 
-    if(indiceBox == 2){
-      inizioAnimazione = inizioAnimazioneAiuto1;
-    }else{
-      inizioAnimazione = inizioAnimazioneAiuto2;
-    }
+    // Animazione del primo confronto.
 
     let ritardo = i * 45;
 
-    let avanzamento = constrain(
-      (millis() - inizioAnimazione - ritardo) / durataAnimazioneAiuto,
+    let avanzamento1 = constrain(
+      (millis() - inizioAnimazioneAiuto1 - ritardo) /
+      durataAnimazioneAiuto,
       0,
       1
     );
 
-    // movimento morbido
-    let movimento = 1 - pow(1 - avanzamento, 3);
+    let movimento1 = 1 - pow(1 - avanzamento1, 3);
 
-    // lunghezza finale su base 100
-    let lunghezzaFinale = map(
-      valori[i],
+    // Animazione del secondo confronto.
+
+    let avanzamento2 = constrain(
+      (millis() - inizioAnimazioneAiuto2 - ritardo) /
+      durataAnimazioneAiuto,
+      0,
+      1
+    );
+
+    let movimento2 = 1 - pow(1 - avanzamento2, 3);
+
+    // Lunghezza delle due barre.
+
+    let valore1 = constrain(valoriAiuto1[i], 0, 100);
+    let valore2 = constrain(valoriAiuto2[i], 0, 100);
+
+    let lunghezza1 = map(
+      valore1,
       0,
       100,
       0,
-      larghezzaBarra
+      larghezzaBarra / 2
     );
 
-    lunghezzaFinale = constrain(
-      lunghezzaFinale,
+    let lunghezza2 = map(
+      valore2,
       0,
-      larghezzaBarra
+      100,
+      0,
+      larghezzaBarra / 2
     );
 
-    // lunghezza animata
-    let lunghezzaPiena = lunghezzaFinale * movimento;
+    lunghezza1 *= movimento1;
+    lunghezza2 *= movimento2;
 
-    // barra colorata
-    fill(coloriEta[etaSelezionata]);
-    rect(x, yBarra, lunghezzaPiena, altezzaBarra, 10);
+    // Primo confronto: barra verso sinistra.
 
-    // percentuale con dissolvenza
-    fill(30, 30, 30, 255 * avanzamento);
+    fill(coloriEta[etaSelezionata1]);
+
+    rect(
+      centro - lunghezza1,
+      yBarra,
+      lunghezza1,
+      altezzaBarra,
+      12
+    );
+
+    // Secondo confronto: barra verso destra.
+
+    fill(coloriEta[etaSelezionata2]);
+
+    rect(
+      centro,
+      yBarra,
+      lunghezza2,
+      altezzaBarra,
+      12
+    );
+
+    // Percentuale del primo confronto.
+
+    fill(30, 30, 30, 255 * avanzamento1);
+
     textStyle(BOLD);
-    textSize(18);
+    textSize(14);
+    textAlign(RIGHT, CENTER);
+
+    text(
+      round(valoriAiuto1[i]) + "%",
+      centro - lunghezza1 - 8,
+      yBarra + altezzaBarra / 2
+    );
+
+    // Percentuale del secondo confronto.
+
+    fill(30, 30, 30, 255 * avanzamento2);
+
+    textStyle(BOLD);
+    textSize(14);
     textAlign(LEFT, CENTER);
 
     text(
-      round(valori[i]) + "%",
-      x + larghezzaBarra + 12,
+      round(valoriAiuto2[i]) + "%",
+      centro + lunghezza2 + 8,
       yBarra + altezzaBarra / 2
     );
   }
@@ -806,38 +1333,53 @@ function disegnaGraficoTipologiaAiutoConfronto(indiceBox, genereSelezionato, eta
   drawingContext.restore();
 }
 
-function leggiDatiConfronto(genereSelezionato, etaSelezionata, colonne, arrayDestinazione){
-  if(!database){
+// --------------------------------------------------
+// LETTURA DATI CSV
+// --------------------------------------------------
+
+function leggiDatiConfronto(
+  genereSelezionato,
+  etaSelezionata,
+  colonne,
+  arrayDestinazione
+) {
+
+  if (!database) {
     return;
   }
 
-  // traduco il genere selezionato nel valore del CSV
   let genereCSV;
 
-  if(genereSelezionato == "DONNA"){
+  if (genereSelezionato == "DONNA") {
     genereCSV = "femmine";
-  }else if(genereSelezionato == "UOMO"){
+  } else if (genereSelezionato == "UOMO") {
     genereCSV = "maschi";
-  }else{
+  } else {
     genereCSV = "entrambi";
   }
 
-  // traduco la fascia d'età nel valore del CSV
   let fasciaCSV = fasceEta[etaSelezionata];
 
-  if(fasciaCSV == "75+"){
+  if (fasciaCSV == "75+") {
     fasciaCSV = "75 e più";
   }
 
-  // cerco la riga corrispondente nel database
-  for(let i = 0; i < database.getRowCount(); i++){
-    if(database.get(i, "genere") == genereCSV &&
-       database.get(i, "fascia_eta") == fasciaCSV){
+  for (let i = 0; i < database.getRowCount(); i++) {
+
+    if (
+      database.get(i, "genere") == genereCSV &&
+      database.get(i, "fascia_eta") == fasciaCSV
+    ) {
 
       arrayDestinazione.length = 0;
 
-      for(let j = 0; j < colonne.length; j++){
-        let valore = database.getNum(i, colonne[j][1]);
+      for (let j = 0; j < colonne.length; j++) {
+
+        let valore = database.getNum(
+          i,
+          colonne[j][1]
+        );
+
         arrayDestinazione.push(valore);
       }
 
@@ -846,14 +1388,22 @@ function leggiDatiConfronto(genereSelezionato, etaSelezionata, colonne, arrayDes
   }
 }
 
-// disegna i cerchi del grafico sulle relazioni
-function creaCerchi(cerchi, larghezza){
+
+// --------------------------------------------------
+// GRAFICO 3: RELAZIONE CON I DESTINATARI
+// --------------------------------------------------
+
+function creaCerchi(cerchi, larghezza) {
+
   cerchi.length = 0;
 
-  for(let i = 0; i < destinatari.length; i++){
+  for (let i = 0; i < destinatari.length; i++) {
+
     cerchi.push({
+
       x: random(0.3, 0.7) * larghezza,
       y: random(0.3, 0.7) * altezzaBox,
+
       raggio: 0,
       raggioObiettivo: 0,
       valore: 0
@@ -861,33 +1411,44 @@ function creaCerchi(cerchi, larghezza){
   }
 }
 
-function disegnaGraficoRelazioneConfronto(indiceBox, genereSelezionato, etaSelezionata, cerchi, tempoInizioMovimento){
+
+function disegnaGraficoRelazioneConfronto(
+  indiceBox,
+  genereSelezionato,
+  etaSelezionata,
+  cerchi,
+  tempoInizioMovimento
+) {
 
   let valoriRelazione = [];
 
-  leggiDatiConfronto(genereSelezionato, etaSelezionata, destinatari, valoriRelazione);
+  leggiDatiConfronto(
+    genereSelezionato,
+    etaSelezionata,
+    destinatari,
+    valoriRelazione
+  );
 
-  if(valoriRelazione.length < destinatari.length){
+  if (valoriRelazione.length < destinatari.length) {
     return;
   }
 
-  // posizione della card
-  let xCard = calcolaXCardConfronto(indiceBox);
-  let xBox = xCard + paddingContenitore;
+  let xBox = calcolaXCardConfronto(indiceBox);
   let yBox = yContenitore + paddingContenitore;
 
-  let larghezza = larghezzaBox[indiceBox] - paddingContenitore * 2;
-  let altezza = altezzaBox - paddingContenitore;
+  let larghezza = larghezzaBox[indiceBox];
+  let altezza = altezzaBox;
 
-  // scala dei raggi
   let fattoreRaggio = min(larghezza, altezza) * 0.038;
 
-  // aggiorno i cerchi in base ai valori
-  for(let i = 0; i < destinatari.length; i++){
+  for (let i = 0; i < destinatari.length; i++) {
+
     let valore = valoriRelazione[i];
 
     cerchi[i].valore = valore;
-    cerchi[i].raggioObiettivo = sqrt(valore) * fattoreRaggio;
+
+    cerchi[i].raggioObiettivo =
+      sqrt(valore) * fattoreRaggio;
 
     cerchi[i].raggio = lerp(
       cerchi[i].raggio,
@@ -896,24 +1457,35 @@ function disegnaGraficoRelazioneConfronto(indiceBox, genereSelezionato, etaSelez
     );
   }
 
-  // controllo se i raggi stanno ancora cambiando
   let raggiInCambiamento = false;
 
-  for(let i = 0; i < cerchi.length; i++){
-    if(abs(cerchi[i].raggio - cerchi[i].raggioObiettivo) > 0.5){
+  for (let i = 0; i < cerchi.length; i++) {
+
+    if (
+      abs(cerchi[i].raggio - cerchi[i].raggioObiettivo) > 0.5
+    ) {
       raggiInCambiamento = true;
     }
   }
 
-  // movimento e sistemazione dei cerchi
-  if(raggiInCambiamento || millis() - tempoInizioMovimento < durataMovimento){
-    aggiornaForze(larghezza, altezza, cerchi);
+  if (
+    raggiInCambiamento ||
+    millis() - tempoInizioMovimento < durataMovimento
+  ) {
+
+    aggiornaForze(
+      larghezza,
+      altezza,
+      cerchi
+    );
   }
 
-  // taglio all'interno dell'area visibile
   drawingContext.save();
 
+  // Limite generale del contenitore.
+
   drawingContext.beginPath();
+
   drawingContext.roundRect(
     margine,
     yContenitore,
@@ -921,18 +1493,28 @@ function disegnaGraficoRelazioneConfronto(indiceBox, genereSelezionato, etaSelez
     altezzaBox + paddingContenitore * 2,
     24
   );
+
   drawingContext.clip();
 
-  // taglio all'interno della singola card
+  // Limite del grafico interno.
+
   drawingContext.beginPath();
-  drawingContext.roundRect(xBox, yBox, larghezza, altezza, 20);
+
+  drawingContext.roundRect(
+    xBox,
+    yBox,
+    larghezza,
+    altezza,
+    20
+  );
+
   drawingContext.clip();
 
-  // disegno dei cerchi
   noStroke();
   fill(coloriEta[etaSelezionata]);
 
-  for(let i = 0; i < cerchi.length; i++){
+  for (let i = 0; i < cerchi.length; i++) {
+
     ellipse(
       xBox + cerchi[i].x,
       yBox + cerchi[i].y,
@@ -940,40 +1522,40 @@ function disegnaGraficoRelazioneConfronto(indiceBox, genereSelezionato, etaSelez
     );
   }
 
-  // etichette dei cerchi
-  disegnaEtichetteCerchi(xBox, yBox, larghezza, cerchi);
-
-  // titolo del grafico
-  fill("#1E1E1E");
-  textFont("Instrument Sans");
-  textStyle(BOLD);
-  textSize(20);
-  textAlign(LEFT, TOP);
-
-  text(
-    "02 |  Relazione con i destinatari",
-    xBox + 22,
-    yBox + 22
+  disegnaEtichetteCerchi(
+    xBox,
+    yBox,
+    larghezza,
+    cerchi
   );
 
   drawingContext.restore();
 }
 
-function aggiornaForze(larghezza, altezza, cerchi){
-  let centroX = larghezza / 2;
-  let centroY = spazioTitolo + (altezza - spazioTitolo) / 2;
 
-  // attrazione verso il centro della card
-  for(let i = 0; i < cerchi.length; i++){
-    cerchi[i].x += (centroX - cerchi[i].x) * forzaCentroX;
-    cerchi[i].y += (centroY - cerchi[i].y) * forzaCentroY;
+// FORZE E MOVIMENTO DEI CERCHI
+
+
+function aggiornaForze(larghezza, altezza, cerchi) {
+
+  let centroX = larghezza / 2;
+
+  let centroY =
+    spazioTitolo + (altezza - spazioTitolo) / 2;
+
+  for (let i = 0; i < cerchi.length; i++) {
+
+    cerchi[i].x +=
+      (centroX - cerchi[i].x) * forzaCentroX;
+
+    cerchi[i].y +=
+      (centroY - cerchi[i].y) * forzaCentroY;
   }
 
-  // bordi e collisioni, ripetuti più volte
-  for(let ripetizione = 0; ripetizione < 10; ripetizione++){
+  for (let ripetizione = 0; ripetizione < 10; ripetizione++) {
 
-    // limiti della card
-    for(let i = 0; i < cerchi.length; i++){
+    for (let i = 0; i < cerchi.length; i++) {
+
       cerchi[i].x = constrain(
         cerchi[i].x,
         cerchi[i].raggio + 10,
@@ -987,9 +1569,9 @@ function aggiornaForze(larghezza, altezza, cerchi){
       );
     }
 
-    // collisioni tra i cerchi
-    for(let i = 0; i < cerchi.length; i++){
-      for(let j = i + 1; j < cerchi.length; j++){
+    for (let i = 0; i < cerchi.length; i++) {
+
+      for (let j = i + 1; j < cerchi.length; j++) {
 
         let dx = cerchi[j].x - cerchi[i].x;
         let dy = cerchi[j].y - cerchi[i].y;
@@ -1003,10 +1585,15 @@ function aggiornaForze(larghezza, altezza, cerchi){
 
         distanza = max(distanza, 0.01);
 
-        let distanzaMinima = cerchi[i].raggio + cerchi[j].raggio + spazioCerchi;
+        let distanzaMinima =
+          cerchi[i].raggio +
+          cerchi[j].raggio +
+          spazioCerchi;
 
-        if(distanza < distanzaMinima){
-          let spinta = (distanzaMinima - distanza) / 2;
+        if (distanza < distanzaMinima) {
+
+          let spinta =
+            (distanzaMinima - distanza) / 2;
 
           let nx = dx / distanza;
           let ny = dy / distanza;
@@ -1022,88 +1609,150 @@ function aggiornaForze(larghezza, altezza, cerchi){
   }
 }
 
-function formattaPercentuale(valore){
-  if(valore < 1){
+
+// ETICHETTE CERCHI
+
+
+function formattaPercentuale(valore) {
+
+  if (valore < 1) {
     return "<1%";
   }
 
   return String(valore).replace(".", ",") + "%";
 }
 
-function disegnaEtichetteCerchi(xBox, yBox, larghezza, cerchi){
+
+function disegnaEtichetteCerchi(
+  xBox,
+  yBox,
+  larghezza,
+  cerchi
+) {
+
   let cerchioSotto = -1;
 
-  for(let i = 0; i < cerchi.length; i++){
+  for (let i = 0; i < cerchi.length; i++) {
+
     let cx = xBox + cerchi[i].x;
     let cy = yBox + cerchi[i].y;
 
-    if(cerchi[i].raggio >= raggioMinimoTesto){
+    if (cerchi[i].raggio >= raggioMinimoTesto) {
 
-      // cerchio grande: nome e percentuale all'interno
       textFont("Instrument Sans");
       textAlign(CENTER, CENTER);
 
       fill("#FFFFFF");
       textStyle(NORMAL);
-      textSize(18);
-      text(destinatari[i][0], cx, cy - 12);
+      textSize(15);
+
+      text(
+        destinatari[i][0],
+        cx,
+        cy - 12
+      );
 
       fill("#FFFFFF");
       textStyle(BOLD);
-      textSize(18);
-      text(formattaPercentuale(cerchi[i].valore), cx, cy + 8);
+      textSize(15);
 
-    }else if(dist(mouseX, mouseY, cx, cy) < cerchi[i].raggio + 4){
+      text(
+        formattaPercentuale(cerchi[i].valore),
+        cx,
+        cy + 8
+      );
 
-      // cerchio piccolo: individuo quello sotto il mouse
+    } else if (
+      dist(mouseX, mouseY, cx, cy) <
+      cerchi[i].raggio + 4
+    ) {
+
       cerchioSotto = i;
     }
   }
 
-  // etichetta al passaggio del mouse
-  if(cerchioSotto != -1){
+  if (cerchioSotto != -1) {
+
     let c = cerchi[cerchioSotto];
+
     let nome = destinatari[cerchioSotto][0];
+
     let percentuale = formattaPercentuale(c.valore);
+
     let spazioTraTesti = 8;
 
     textFont("Instrument Sans");
-    textSize(18);
+    textSize(15);
 
-    // misuro i due testi, ognuno con il suo stile
     textStyle(NORMAL);
     let larghezzaNome = textWidth(nome);
 
     textStyle(BOLD);
     let larghezzaPercentuale = textWidth(percentuale);
 
-    let larghezzaEtichetta = larghezzaNome + spazioTraTesti + larghezzaPercentuale + 20;
+    let larghezzaEtichetta =
+      larghezzaNome +
+      spazioTraTesti +
+      larghezzaPercentuale +
+      20;
+
     let altezzaEtichetta = 24;
 
     let x = xBox + c.x - larghezzaEtichetta / 2;
-    x = max(xBox + 8, x);
-    x = min(x, xBox + larghezza - larghezzaEtichetta - 8);
 
-    let y = yBox + c.y - c.raggio - altezzaEtichetta - 6;
+    x = max(xBox + 8, x);
+
+    x = min(
+      x,
+      xBox + larghezza - larghezzaEtichetta - 8
+    );
+
+    let y =
+      yBox + c.y - c.raggio - altezzaEtichetta - 6;
+
     y = max(y, yBox + 8);
 
     fill("#1E1E1E");
-    rect(x, y, larghezzaEtichetta, altezzaEtichetta, 12);
+
+    rect(
+      x,
+      y,
+      larghezzaEtichetta,
+      altezzaEtichetta,
+      12
+    );
 
     fill("#FFFFFF");
     textAlign(LEFT, CENTER);
 
-    // nome in regular
     textStyle(NORMAL);
-    text(nome, x + 10, y + altezzaEtichetta / 2);
 
-    // percentuale in bold, subito dopo il nome
+    text(
+      nome,
+      x + 10,
+      y + altezzaEtichetta / 2
+    );
+
     textStyle(BOLD);
-    text(percentuale, x + 10 + larghezzaNome + spazioTraTesti, y + altezzaEtichetta / 2);
+
+    text(
+      percentuale,
+      x + 10 + larghezzaNome + spazioTraTesti,
+      y + altezzaEtichetta / 2
+    );
   }
 }
 
-function schiarisciColore(colore, percentuale){
+// COLORI
+
+
+function schiarisciColore(colore, percentuale) {
+
   let coloreOriginale = color(colore);
-  return lerpColor(coloreOriginale, color("#FFFFFF"), percentuale);
+
+  return lerpColor(
+    coloreOriginale,
+    color("#FFFFFF"),
+    percentuale
+  );
 }
