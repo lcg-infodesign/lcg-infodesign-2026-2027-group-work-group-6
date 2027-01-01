@@ -304,7 +304,7 @@ function draw() {
       let opacitaSpiegazione = avanzamentoSpiegazione * (1 - avanzamentoOrdina);
 
       disegnaSpiegazioneHome(
-        "Distribuiti nella\nsocietà, proprio\ncome nella\nvisualizzazione,\ni caregiver passano\nspesso inosservati.",
+        "Distribuiti nella\nsocietà, proprio\ncome nella\nvisualizzazione,\ni caregiver passano\nspesso inosservati",
         xSpiegazione, ySequenza+45, 7, opacitaSpiegazione
       );
     }
@@ -315,7 +315,7 @@ function draw() {
       let opacitaRaggruppamento = avanzamentoOrdina * (1 - avanzamentoInvito);
 
       disegnaSpiegazioneHome(
-        "Una volta\nraggruppati\nrisulta più facile\ncomprendere il\nfenomeno.",
+        "Una volta\nraggruppati\nrisulta più facile\ncomprendere il\nfenomeno",
         xRaggruppamento, ySequenza, 5, opacitaRaggruppamento
       );
     }

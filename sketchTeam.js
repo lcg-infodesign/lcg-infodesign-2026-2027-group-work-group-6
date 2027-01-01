@@ -116,7 +116,7 @@ function draw(){
     fill('#444444');
     textStyle(NORMAL);
     textSize(28);
-    text("Come nelle reti di aiuto che abbiamo indagato, anche questo progetto nasce dalla collaborazione.", 32, 90);
+    text("Come nelle reti di aiuto che abbiamo indagato, anche questo progetto nasce dalla collaborazione", 32, 90);
 
 
     //posizioni e dimensioni dei puzzle
