@@ -1,0 +1,37 @@
+/* permetto lo scorrimento verticale solo nella home */
+html.pagina-home {
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
+}
+
+body.home {
+  width: 1512px;
+  height: auto;
+  overflow: visible;
+}
+
+/* contenitore di tutte le schermate della home */
+#contenitore-home {
+  position: relative;
+  width: 1512px;
+}
+
+/* dimensioni delle singole schermate */
+.schermata-home {
+  width: 1512px;
+  height: 860px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* mantengo il canvas fermo durante lo scorrimento */
+.home #contenitore-home canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: block;
+  z-index: 1;
+}
