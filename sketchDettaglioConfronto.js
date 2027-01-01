@@ -574,19 +574,7 @@ let titoliCard = [
 
   // CARD 1: destinatari dell'aiuto.
 
-  disegnaGraficoPanoramicaConfronto(
-    0,
-    genereSelezionato1,
-    etaSelezionata1,
-    valoriPanoramica1
-  );
-
-  disegnaGraficoPanoramicaConfronto(
-    1,
-    genereSelezionato2,
-    etaSelezionata2,
-    valoriPanoramica2
-  );
+  disegnaGraficoPanoramicaConfronto();
 
   // CARD 2: tipologia di aiuto.
 
@@ -900,143 +888,87 @@ function mouseSuPulsante(x, y) {
 
 // GRAFICO 1: PANORAMICA
 
-function disegnaGraficoPanoramicaConfronto(
-  indiceBox,
-  genereSelezionato,
-  etaSelezionata,
-  valori
-) {
+function disegnaGraficoPanoramicaConfronto() {
+
+  // legge i dati dei due confronti
 
   leggiDatiConfronto(
-    genereSelezionato,
-    etaSelezionata,
+    genereSelezionato1,
+    etaSelezionata1,
     panoramicaCoabitazione,
-    valori
+    valoriPanoramica1
   );
 
-  if (valori.length < 3) {
+  leggiDatiConfronto(
+    genereSelezionato2,
+    etaSelezionata2,
+    panoramicaCoabitazione,
+    valoriPanoramica2
+  );
+
+  if (valoriPanoramica1.length < 3 || valoriPanoramica2.length < 3) {
     return;
   }
 
-  let xBox = calcolaXCardConfronto(indiceBox);
+  // posizione della card
+
+  let xBox = calcolaXCardEsterna(0);
   let yBox = yContenitore + paddingContenitore;
 
-  let larghezza = larghezzaBox[indiceBox];
+  let larghezza = larghezzaCard[0];
   let altezza = altezzaBox;
 
   drawingContext.save();
-  ritagliaContenitore(); // nuova riga
-
-  drawingContext.beginPath();
-
-  drawingContext.roundRect(
-    xBox,
-    yBox,
-    larghezza,
-    altezza,
-    20
-  );
-
-  drawingContext.clip();
+  ritagliaContenitore();
 
   noStroke();
   textFont("Instrument Sans");
 
-  let coloreNonCoabitanti = coloriEta[etaSelezionata];
-  let coloreCoabitanti = schiarisciColore(coloreNonCoabitanti, 0.3);
-  let coloreEntrambi = schiarisciColore(coloreNonCoabitanti, 0.5);
+  // colori dei due confronti
 
-  let coloriSpicchi = [
-    coloreNonCoabitanti,
-    coloreCoabitanti,
-    coloreEntrambi
+  let colore1 = coloriEta[etaSelezionata1];
+  let colore2 = coloriEta[etaSelezionata2];
+
+  let coloriSpicchi1 = [
+    colore1,
+    schiarisciColore(colore1, 0.3),
+    schiarisciColore(colore1, 0.5)
   ];
 
-  let yInizioContenuto = yBox + 65;
-  let altezzaContenuto = altezza - 85;
-  let centroVerticale = yInizioContenuto + altezzaContenuto / 2;
+  let coloriSpicchi2 = [
+    colore2,
+    schiarisciColore(colore2, 0.3),
+    schiarisciColore(colore2, 0.5)
+  ];
 
-  let margineInterno = 18;
-  let gapLaterale = 8;
+  // posizione della ciambella
 
-  let larghezzaLegenda = min(150, larghezza * 0.48);
+let diametro = min(larghezza * 0.56, altezza * 0.82, 300);
 
-  let larghezzaAreaCiambella = max(
-    40,
-    larghezza - margineInterno * 2 - larghezzaLegenda - gapLaterale
+  let centroX = xBox + larghezza / 2;
+  let centroY = yBox + altezza * 0.52;
+
+  // calcola i totali
+
+  let totale1 = 0;
+  let totale2 = 0;
+
+  for (let i = 0; i < 3; i++) {
+    totale1 += valoriPanoramica1[i];
+    totale2 += valoriPanoramica2[i];
+  }
+
+  if (totale1 == 0 || totale2 == 0) {
+    drawingContext.restore();
+    return;
+  }
+
+  // animazione
+
+  let inizioAnimazione = max(
+    inizioAnimazioneCiambella1,
+    inizioAnimazioneCiambella2
   );
-
-  let xLegenda = xBox + margineInterno;
-  let xFineLegenda = xLegenda + larghezzaLegenda;
-
-  let spazioRiga = 50;
-  let altezzaBloccoTesti = panoramicaCoabitazione.length * spazioRiga;
-
-  let yInizioTesti =
-    centroVerticale - altezzaBloccoTesti / 2;
-
-  for (let i = 0; i < panoramicaCoabitazione.length; i++) {
-
-    let yRiga = yInizioTesti + i * spazioRiga;
-
-    fill(coloriSpicchi[i]);
-    ellipse(xLegenda + 8, yRiga + 14, 18, 18);
-
-    fill("#303030");
-    textStyle(NORMAL);
-    textSize(15);
-    textAlign(LEFT, CENTER);
-
-    text(
-      panoramicaCoabitazione[i][0],
-      xLegenda + 22,
-      yRiga + 14
-    );
-
-    fill("#1E1E1E");
-    textStyle(BOLD);
-    textSize(15);
-    textAlign(RIGHT, CENTER);
-
-    text(
-      round(valori[i]) + "%",
-      xFineLegenda,
-      yRiga + 14
-    );
-  }
-
-  let totale = 0;
-
-  for (let i = 0; i < valori.length; i++) {
-    totale += valori[i];
-  }
-
-  if (totale == 0) {
-    totale = 100;
-  }
-
-  let diametro = min(
-    larghezzaAreaCiambella - 4,
-    altezzaContenuto - 8,
-    220
-  );
-
-  diametro = max(diametro, 36);
-
-  let xAreaCiambella = xFineLegenda + gapLaterale;
-
-  let centroX =
-    xAreaCiambella + larghezzaAreaCiambella / 2;
-
-  let centroY = centroVerticale + 12;
-
-  let inizioAnimazione;
-
-  if (indiceBox == 0) {
-    inizioAnimazione = inizioAnimazioneCiambella1;
-  } else {
-    inizioAnimazione = inizioAnimazioneCiambella2;
-  }
 
   let avanzamento = constrain(
     (millis() - inizioAnimazione) / durataAnimazioneCiambella,
@@ -1044,14 +976,38 @@ function disegnaGraficoPanoramicaConfronto(
     1
   );
 
+  // disegna i tre spicchi del primo confronto
+
   let angoloInizio = -HALF_PI;
 
-  for (let i = 0; i < valori.length; i++) {
+  for (let i = 0; i < 3; i++) {
 
-    let ampiezza = (valori[i] / totale) * TWO_PI;
-    let ampiezzaAnimata = ampiezza * avanzamento;
+    let ampiezza = (valoriPanoramica1[i] / totale1) * PI;
 
-    fill(coloriSpicchi[i]);
+    fill(coloriSpicchi1[i]);
+
+    arc(
+      centroX,
+      centroY,
+      diametro,
+      diametro,
+      angoloInizio - ampiezza * avanzamento,
+      angoloInizio,
+      PIE
+    );
+
+    angoloInizio -= ampiezza;
+  }
+
+  // disegna i tre spicchi del secondo confronto
+
+  angoloInizio = -HALF_PI;
+
+  for (let i = 0; i < 3; i++) {
+
+    let ampiezza = (valoriPanoramica2[i] / totale2) * PI;
+
+    fill(coloriSpicchi2[i]);
 
     arc(
       centroX,
@@ -1059,24 +1015,140 @@ function disegnaGraficoPanoramicaConfronto(
       diametro,
       diametro,
       angoloInizio,
-      angoloInizio + ampiezzaAnimata,
+      angoloInizio + ampiezza * avanzamento,
       PIE
     );
 
     angoloInizio += ampiezza;
   }
 
-  // Il foro della ciambella riprende lo sfondo bianco unico della card.
+  // foro centrale
 
-  fill("#FFFFFF");
+let gradienteForo = drawingContext.createLinearGradient(
+  xBox,
+  centroY,
+  xBox + larghezza,
+  centroY
+);
 
-  ellipse(
-    centroX,
-    centroY,
-    diametro * 0.55,
-    diametro * 0.55
+gradienteForo.addColorStop(
+  0,
+  schiarisciColore(colore1, 0.82).toString()
+);
+
+gradienteForo.addColorStop(
+  1,
+  schiarisciColore(colore2, 0.82).toString()
+);
+
+drawingContext.fillStyle = gradienteForo;
+
+drawingContext.beginPath();
+drawingContext.ellipse(
+  centroX,
+  centroY,
+  diametro * 0.26,
+  diametro * 0.26,
+  0,
+  0,
+  TWO_PI
+);
+
+drawingContext.fill();
+
+  // percentuali e categorie
+
+  let valori = [];
+
+  for (let i = 0; i < 3; i++) {
+    valori.push(valoriPanoramica1[i]);
+  }
+
+  for (let i = 0; i < 3; i++) {
+    valori.push(valoriPanoramica2[i]);
+  }
+
+  let colori = [];
+
+  for (let i = 0; i < 3; i++) {
+    colori.push(coloriSpicchi1[i]);
+  }
+
+  for (let i = 0; i < 3; i++) {
+    colori.push(coloriSpicchi2[i]);
+  }
+
+  for (let i = 0; i < 6; i++) {
+
+    let angolo = -HALF_PI;
+
+    if (i < 3) {
+
+      for (let j = 0; j < i; j++) {
+        angolo -= (valoriPanoramica1[j] / totale1) * PI;
+      }
+
+      angolo -= (valoriPanoramica1[i] / totale1) * PI / 2;
+
+    } else {
+
+      for (let j = 0; j < i - 3; j++) {
+        angolo += (valoriPanoramica2[j] / totale2) * PI;
+      }
+
+      angolo += (valoriPanoramica2[i - 3] / totale2) * PI / 2;
+    }
+
+    let x = centroX + cos(angolo) * diametro * 0.38;
+    let y = centroY + sin(angolo) * diametro * 0.38;
+
+    fill("#303030");
+    textStyle(BOLD);
+    textSize(14);
+    textAlign(CENTER, CENTER);
+
+    text(
+      round(valori[i]) + "%",
+      x,
+      y
+    );
+  }
+  // scritte delle categorie
+
+  fill("#303030");
+  textStyle(NORMAL);
+  textSize(15);
+  textAlign(CENTER, CENTER);
+
+   text(
+    "Non coabitanti",
+    centroX - diametro * 0.68,
+    centroY - diametro * 0.23
   );
 
+  text(
+    "Non coabitanti",
+    centroX + diametro * 0.68,
+    centroY - diametro * 0.23
+  );
+
+  text(
+    "Coabitanti",
+    centroX - diametro * 0.63,
+    centroY + diametro * 0.4
+  );
+
+  text(
+    "Coabitanti",
+    centroX + diametro * 0.63,
+    centroY + diametro * 0.4
+  );
+  text(
+    "Entrambi",
+    centroX,
+    yBox + 65 + 11 * ((altezza - 100) / 12) + 18
+  );
+  
   drawingContext.restore();
 }
 
